@@ -6,7 +6,7 @@ Applicazione live: <https://giovaripa99.github.io/matelingo/>
 
 ## Funzionalità
 
-* **Percorso di apprendimento strutturato (Ordine d'esame 1 -> 6)**
+* **Percorso di apprendimento strutturato **
   Ogni unità segue esattamente la sequenza degli esercizi della prova scritta ufficiale:
 
   1. **Relazioni** (Proprietà delle relazioni e parità su $\mathbb{N}$ e $\mathbb{Z}$)
