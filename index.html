@@ -193,11 +193,27 @@
     <!-- HEADER / HUD SUPERIORE -->
     <header class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b-2 border-[#e5e5e5] px-4 py-3 flex items-center justify-between">
       <!-- Logo mobile -->
-      <div class="flex items-center gap-2 md:hidden cursor-pointer" onclick="switchView('path')">
-        <div class="w-9 h-9 rounded-xl bg-[#58cc02] flex items-center justify-center text-white text-lg shadow-[0_3px_0_#46a302]">
-          📐
+      <div class="flex items-center gap-3 px-2 cursor-pointer" onclick="switchView('path')">
+        <div class="w-10 h-10 rounded-xl bg-[#58cc02] flex items-center justify-center shadow-[0_3px_0_#46a302] shrink-0">
+          <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Matelingo">
+            <!-- Quadrato -->
+            <rect x="12" y="12" width="52" height="52" rx="8"
+                  fill="rgba(255,255,255,0.22)"
+                  stroke="#FFFFFF" stroke-width="6"/>
+            <!-- Cerchio che interseca il quadrato -->
+            <circle cx="60" cy="60" r="28"
+                    fill="rgba(255,255,255,0.22)"
+                    stroke="#FFFFFF" stroke-width="6"/>
+            <!-- Numeri 1, 3, 5 sparsi -->
+            <text x="26" y="38" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">1</text>
+            <text x="48" y="55" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">3</text>
+            <text x="64" y="76" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">5</text>
+          </svg>
         </div>
-        <span class="text-lg font-black text-[#58cc02]">MateSFP</span>
+        <div>
+          <h1 class="text-xl font-black tracking-tight text-[#58cc02] leading-none">Matelingo</h1>
+          <p class="text-[10px] font-bold text-[#afafaf] mt-0.5 leading-tight">Matematica per la Formazione di Base (I)</p>
+        </div>
       </div>
 
       <div class="hidden md:block">
