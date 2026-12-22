@@ -96,6 +96,18 @@
       box-shadow: 0 0 0 transparent !important;
     }
 
+    /* Contenitore diagrammi su griglia per esercizi di geometria piana */
+    .grid-svg-box svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 1rem;
+      border: 2px solid #e5e5e5;
+      background: #ffffff;
+    }
+
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -147,6 +159,12 @@
           class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent transition-all">
           <span class="text-2xl">🗺️</span>
           <span>Percorso</span>
+        </button>
+
+        <button data-nav="study" onclick="switchView('study')"
+          class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent transition-all">
+          <span class="text-2xl">📖</span>
+          <span>Studia</span>
         </button>
 
         <button data-nav="exam" onclick="switchView('exam')"
@@ -257,7 +275,7 @@
             <div class="w-12 h-12 rounded-2xl bg-[#f3e8ff] flex items-center justify-center text-2xl shrink-0">📝</div>
             <div>
               <h3 class="font-black text-sm sm:text-base text-[#3c3c3c]">Pronta per la prova scritta?</h3>
-              <p class="text-xs font-semibold text-[#777]">Genera una simulazione da 6 esercizi con voto finale in trentesimi (/30).</p>
+              <p class="text-xs font-semibold text-[#777]">Genera una simulazione da 6 esercizi tratti dagli appelli ufficiali con voto finale in trentesimi (/30).</p>
             </div>
           </div>
           <button onclick="switchView('exam')" class="btn-3d btn-purple px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider shrink-0">
@@ -279,6 +297,43 @@
         <div id="units-container" class="space-y-12 pb-6"></div>
       </section>
 
+      <!-- 1B. VISTA STUDIA (MANUALE COMPLETO DAGLI APPUNTI) -->
+      <section id="view-study" class="hidden space-y-6 animate-pop">
+        <!-- Banner Studio -->
+        <div class="bg-[#00b894] text-white rounded-3xl p-5 sm:p-6 shadow-[0_6px_0_#008f72] flex items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100 mb-1">Appunti Completi del Corso</p>
+            <h2 class="text-xl sm:text-2xl font-black leading-tight">Studia la Teoria e gli Esempi</h2>
+            <p class="text-xs sm:text-sm font-semibold text-emerald-50 mt-1">
+              Tutti gli argomenti spiegati con definizioni, dimostrazioni, esempi svolti e trappole tipiche d'esame.
+            </p>
+          </div>
+          <div class="text-5xl animate-float hidden sm:block">📚</div>
+        </div>
+
+        <!-- Barra di ricerca + Avanzamento studio -->
+        <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-4 shadow-[0_4px_0_#e5e5e5] space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg">🔎</span>
+              <input id="study-search-input" type="text" oninput="renderStudyView()"
+                placeholder="Cerca un argomento (es. Peano, De Morgan, Euclide, trapezio, sghembe...)"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#e5e5e5] bg-[#f7f7f7] text-sm font-bold text-[#3c3c3c] focus:outline-none focus:border-[#00b894] focus:bg-white transition" />
+            </div>
+            <div class="flex items-center gap-2 shrink-0 bg-[#e6faf5] border-2 border-[#a3e9d8] px-3 py-2 rounded-xl">
+              <span class="text-base">✅</span>
+              <span id="study-progress-label" class="text-xs font-black text-[#008f72]">0 / 7 capitoli studiati</span>
+            </div>
+          </div>
+
+          <!-- Pillole selezione capitolo -->
+          <div id="study-chapter-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Contenuto Capitolo / Risultati Ricerca -->
+        <div id="study-content-area" class="space-y-4 pb-4"></div>
+      </section>
+
       <!-- 2. VISTA SIMULAZIONE ESAME SCRITTO -->
       <section id="view-exam" class="hidden space-y-6 animate-pop">
 
@@ -288,7 +343,7 @@
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-purple-100 mb-1">Valutazione in Trentesimi (/30)</p>
             <h2 class="text-2xl sm:text-3xl font-black leading-tight">Simulazione Esame Scritto</h2>
             <p class="text-sm font-semibold text-purple-50 mt-2">
-              Ogni prova è composta da <strong>6 esercizi</strong> (1 per ciascuna unità, nell'ordine ufficiale 1 → 6).
+              Ogni prova è composta da <strong>6 esercizi</strong> (1 per ciascuna unità, nell'ordine ufficiale 1 → 6) estratti da un archivio ampliato di appelli ufficiali.
               Per ogni esercizio ci sono <strong>5 affermazioni (a, b, c, d, e)</strong>: seleziona tutte e sole quelle che ritieni <strong>VERE</strong>.
             </p>
           </div>
@@ -501,22 +556,27 @@
   <!-- ==================== BARRA INFERIORE MOBILE ==================== -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-[#e5e5e5] px-1 py-2 flex items-center justify-around z-20">
     <button data-nav="path" onclick="switchView('path')"
-      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
+      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
       <span class="text-xl">🗺️</span>
       <span>Percorso</span>
     </button>
+    <button data-nav="study" onclick="switchView('study')"
+      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
+      <span class="text-xl">📖</span>
+      <span>Studia</span>
+    </button>
     <button data-nav="exam" onclick="switchView('exam')"
-      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
+      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
       <span class="text-xl">📝</span>
       <span>Esame</span>
     </button>
     <button data-nav="stats" onclick="switchView('stats')"
-      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
+      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
       <span class="text-xl">📊</span>
       <span>Stats</span>
     </button>
     <button data-nav="info" onclick="switchView('info')"
-      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
+      class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-[10px] uppercase">
       <span class="text-xl">🎓</span>
       <span>Info</span>
     </button>
@@ -623,7 +683,7 @@
   <!-- ==================== SCRIPT APPLICAZIONE ==================== -->
   <script>
     // =========================================================================
-    // 1. UNITÀ DI APPRENDIMENTO (CON FASE "IMPARA" + FASE "PRATICA")
+    // 1. UNITÀ DI APPRENDIMENTO AMPLIATE (3 NODI/CAPITOLI PER CIASCUNA UNITÀ)
     // =========================================================================
     const UNITS = [
       {
@@ -642,20 +702,20 @@
               {
                 tag: 'L\'idea chiave',
                 icon: '💡',
-                title: 'Le 4 proprietà fondamentali',
-                body: 'Una relazione interna R su un insieme A può essere:<br>• <strong>Riflessiva:</strong> ogni elemento è in relazione con sé stesso (<em>a R a</em>).<br>• <strong>Simmetrica:</strong> se <em>a R b</em>, allora <em>b R a</em>.<br>• <strong>Antisimmetrica:</strong> se <em>a R b</em> e <em>b R a</em>, allora <em>a = b</em>.<br>• <strong>Transitiva:</strong> se <em>a R b</em> e <em>b R c</em>, allora <em>a R c</em>.'
+                title: 'Relazione binaria e le 4 proprietà',
+                body: 'Una relazione interna R su un insieme A è un sottoinsieme di <strong>A × A</strong>.<br>• <strong>Riflessiva:</strong> ∀a ∈ A, <em>a R a</em> (es. <em>a = b</em>, <em>a ≤ b</em>; NON lo è <em>a &lt; b</em>).<br>• <strong>Simmetrica:</strong> <em>a R b ⇒ b R a</em> (es. rette parallele o perpendicolari).<br>• <strong>Antisimmetrica:</strong> <em>(a R b ∧ b R a) ⇒ a = b</em> (contronominale: se <em>a R b</em> e <em>a ≠ b</em>, allora non vale <em>b R a</em>).<br>• <strong>Transitiva:</strong> <em>(a R b ∧ b R c) ⇒ a R c</em>.'
               },
               {
                 tag: 'Ordine vs Equivalenza',
                 icon: '⚖️',
-                title: 'Due grandi famiglie',
-                body: '• <strong>Relazione d\'ordine</strong> (es. ≤ su ℕ): riflessiva, <strong>antisimmetrica</strong> e transitiva.<br>• <strong>Relazione di equivalenza</strong>: riflessiva, <strong>simmetrica</strong> e transitiva.'
+                title: 'Equivalenza (partizioni) e Ordine',
+                body: '• <strong>Relazione di equivalenza:</strong> riflessiva, <strong>simmetrica</strong> e transitiva. Ogni relazione di equivalenza genera una <strong>partizione in classi</strong> disgiunte (es. "stesso resto diviso 3" divide ℕ in [0], [1], [2]).<br>• <strong>Relazione d\'ordine:</strong> riflessiva, <strong>antisimmetrica</strong> e transitiva (es. ≤ su ℕ).<br>• <em>Caso speciale:</em> l\'uguaglianza <strong>a = b</strong> è sia d\'ordine sia di equivalenza!'
               },
               {
                 tag: 'Attenzione all\'esame',
                 icon: '⚠️',
-                title: 'Trappola classica: riflessiva e parità',
-                body: 'Per controllare se una relazione è riflessiva, <strong>sostituisci b = a</strong>! Ad esempio per <em>a² + b² pari</em>, ottieni <em>a² + a² = 2a²</em>, che è sempre pari ⇒ è riflessiva.'
+                title: 'Controesempi rapidi dagli appunti',
+                body: '• Per la <strong>riflessività</strong> sostituisci <em>b = a</em>: per <em>a² + b² pari</em> ottieni <em>2a²</em> (sempre pari ⇒ riflessiva); per <em>a·b pari</em> ottieni <em>a²</em> (dispari per <em>a = 1</em> ⇒ NON riflessiva!).<br>• Per la <strong>transitività</strong> di <em>a·b pari</em>: <strong>1 R 2</strong> (1·2=2) e <strong>2 R 3</strong> (2·3=6), ma <strong>1 R 3 è falsa</strong> (1·3=3 dispari)!'
               }
             ],
             questions: [
@@ -697,14 +757,14 @@
               {
                 tag: 'Regole d\'oro',
                 icon: '🔢',
-                title: 'Somma e prodotto con pari/dispari',
-                body: '• <strong>Somma:</strong> pari + pari = pari; dispari + dispari = pari; pari + dispari = dispari.<br>• <strong>Prodotto:</strong> basta un solo fattore pari per ottenere un prodotto pari.<br>• <strong>Potenze:</strong> per <em>k ≥ 1</em>, <em>nᵏ</em> ha la stessa parità di <em>n</em>.'
+                title: 'Aritmetica di Pari (2n) e Dispari (2n+1)',
+                body: '• <strong>Somma:</strong> P + P = P, D + D = P, P + D = D (perché <em>P + D = P + P + 1 = D</em>).<br>• <strong>Prodotto:</strong> P·P = P, P·D = P, D·P = P, mentre <strong>D·D = D</strong> (basta un solo fattore pari per rendere il prodotto pari).<br>• <strong>Potenze:</strong> per <em>n ≥ 1</em>, <em>Dⁿ = D</em> (anche con esponente pari, es. 3⁴ = 81 è dispari!) e <em>Pⁿ = P</em>.'
               },
               {
                 tag: 'Trucco veloce',
                 icon: '⚡',
                 title: 'Elimina i termini sempre pari',
-                body: 'In <em>3x + 2y pari</em>, il termine <strong>2y è sempre pari</strong>, quindi puoi ignorarlo! Tutto dipende solo da <em>3x</em>, cioè da <strong>x pari</strong> (mentre <em>y</em> può essere qualunque).'
+                body: 'In <em>3x + 2y pari</em> oppure <em>2a + b² pari</em>, il termine moltiplicato per 2 è sempre pari, quindi puoi ignorarlo! Tutto dipende solo dall\'altro termine.'
               }
             ],
             questions: [
@@ -717,24 +777,80 @@
               },
               {
                 type: 'mcq',
-                question: 'In ℕ, consideriamo a R b ⇔ a + 7b è pari. Quando vale?',
-                options: ['Solo se a e b sono entrambi pari', 'Se e solo se a e b hanno la stessa parità', 'Mai', 'Sempre'],
+                question: 'In ℕ, consideriamo a R b ⇔ 2a + b² è pari. Quando vale a R b?',
+                options: ['Solo se a e b sono entrambi pari', 'Se e solo se b è pari', 'Se e solo se a è pari', 'Per ogni a, b ∈ ℕ'],
                 answer: 1,
-                explanation: 'Poiché 7b ha la stessa parità di b, a + 7b è pari se e solo se a e b sono entrambi pari oppure entrambi dispari.'
+                explanation: '2a è sempre pari, quindi 2a + b² è pari ⇔ b² è pari ⇔ b è pari.'
+              },
+              {
+                type: 'mcq',
+                question: 'In A = {n ∈ ℕ : n ≥ 1000}, sia a R b ⇔ a + b² è dispari. Se a R b, cosa vale certamente?',
+                options: ['a e b sono entrambi dispari', 'La somma a + b è dispari', 'b è sempre pari', 'La relazione è riflessiva'],
+                answer: 1,
+                explanation: 'Poiché b² ha la stessa parità di b, a + b² è dispari ⇔ a e b hanno parità opposta ⇔ a + b è dispari.'
               },
               {
                 type: 'tf',
-                question: 'In ℕ, la relazione x R y ⇔ x⁴ - y² è dispari è riflessiva.',
-                options: ['Vero', 'Falso'],
-                answer: 1,
-                explanation: 'Falso! Per ogni x ∈ ℕ, x⁴ e x² hanno la stessa parità di x, quindi x⁴ - x² è sempre pari. Per nessun x vale x R x.'
-              },
-              {
-                type: 'tf',
-                question: 'Una relazione di equivalenza su A genera una partizione di A in classi di equivalenza disgiunte.',
+                question: 'In ℤ, la relazione x R y ⇔ x · y¹⁰⁰ è dispari è sia simmetrica sia transitiva.',
                 options: ['Vero', 'Falso'],
                 answer: 0,
-                explanation: 'Vero! Ogni elemento sta in una e una sola classe di equivalenza.'
+                explanation: 'Vero! x · y¹⁰⁰ è dispari ⇔ sia x sia y sono dispari. Su coppie di dispari la condizione è simmetrica e transitiva (ma non riflessiva su tutto ℤ).'
+              },
+              {
+                type: 'tf',
+                question: 'In ℕ, la relazione a R b ⇔ a · b è pari è transitiva.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! Controesempio: 3 R 2 (prodotto 6 pari) e 2 R 5 (prodotto 10 pari), ma 3 R 5 è falso (prodotto 15 dispari).'
+              }
+            ]
+          },
+          {
+            id: 'u1_n3',
+            title: 'Multipli e Divisibilità',
+            icon: '🧩',
+            learn: [
+              {
+                tag: 'Criterio dei multipli',
+                icon: '🧩',
+                title: 'Semplifica i multipli certi',
+                body: 'In <em>x + 3y multiplo di 3</em>, il termine <strong>3y</strong> è sempre multiplo di 3! Quindi <em>x + 3y</em> è multiplo di 3 se e solo se <strong>x è multiplo di 3</strong> (y è libero).'
+              },
+              {
+                tag: 'Proprietà di queste relazioni',
+                icon: '🔍',
+                title: 'Riflessiva? Simmetrica? Transitiva?',
+                body: 'Se <em>x R y ⇔ 3 | x</em>:<br>• <strong>Non riflessiva</strong> (1 non è multiplo di 3), ma vale <em>x R x</em> per infiniti <em>x</em> (tutti i multipli di 3).<br>• <strong>Non simmetrica</strong> (3 R 1 è vero, ma 1 R 3 è falso).<br>• <strong>Transitiva</strong> (se 3 | x e 3 | y, allora 3 | x, quindi x R z!).'
+              }
+            ],
+            questions: [
+              {
+                type: 'mcq',
+                question: 'Su ℤ, sia x R y ⇔ x + 3y è multiplo di 3. Quale condizione equivale a x R y?',
+                options: ['x e y sono entrambi multipli di 3', 'x è multiplo di 3 (y può essere qualunque)', 'y è multiplo di 3', 'x + y è multiplo di 3'],
+                answer: 1,
+                explanation: 'Poiché 3y è sempre divisibile per 3, x + 3y è multiplo di 3 se e solo se 3 divide x.'
+              },
+              {
+                type: 'tf',
+                question: 'Su ℤ, la relazione x R y ⇔ 5x + y è multiplo di 5 è transitiva.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! 5x + y è multiplo di 5 ⇔ 5 | y. Se x R y (5 | y) e y R z (5 | z), allora 5 | z, dunque x R z.'
+              },
+              {
+                type: 'tf',
+                question: 'Su ℤ, la relazione x R y ⇔ x + 3y è multiplo di 3 è simmetrica.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! Controesempio: 3 R 1 è vero (3 + 3 = 6 multiplo di 3), ma 1 R 3 è falso (1 + 9 = 10 non multiplo di 3).'
+              },
+              {
+                type: 'mcq',
+                question: 'Su ℕ, consideriamo x R y ⇔ x² · y è dispari. Quanti numeri naturali x verificano x R x?',
+                options: ['Nessuno', 'Solo x = 1', 'Infiniti (tutti i numeri dispari)', 'Tutti i numeri naturali'],
+                answer: 2,
+                explanation: 'x² · x = x³ è dispari se e solo se x è dispari. I numeri dispari in ℕ sono infiniti.'
               }
             ]
           }
@@ -756,14 +872,14 @@
               {
                 tag: 'L\'implicazione',
                 icon: '➡️',
-                title: 'Quando P ⇒ Q è falsa?',
-                body: 'L\'implicazione <strong>P ⇒ Q</strong> è FALSA in un <strong>unico caso</strong>: quando la premessa <strong>P è VERA</strong> e la conseguenza <strong>Q è FALSA</strong>.<br><br>Se la premessa <strong>P è FALSA</strong>, l\'implicazione è <strong>sempre VERA</strong>!'
+                title: 'Implicazione materiale P ⇒ Q',
+                body: 'Esempio degli appunti: <em>"Se piove (P), allora prendo l\'ombrello (Q)"</em>.<br>L\'implicazione <strong>P ⇒ Q</strong> equivale a <strong>¬(P ∧ ¬Q)</strong> ed è FALSA in un <strong>unico caso</strong>: quando <strong>P è VERA</strong> e <strong>Q è FALSA</strong> (piove e non prendo l\'ombrello).<br><br>Se <strong>P è FALSA</strong> (non piove), l\'implicazione è <strong>sempre VERA</strong>, sia che Q sia vera sia che Q sia falsa!'
               },
               {
-                tag: 'Equivalenze',
+                tag: 'Equivalenze & Deduzioni',
                 icon: '🔁',
-                title: 'Contronominale e doppia implicazione',
-                body: '• <strong>Contronominale:</strong> <em>P ⇒ Q</em> è equivalente a <strong>¬Q ⇒ ¬P</strong>.<br>• <strong>Doppia implicazione:</strong> <em>P ⇔ Q</em> è vera solo quando P e Q hanno lo stesso valore di verità (entrambe V o entrambe F).'
+                title: 'Contronominale, Bicondizionale e Deduzioni',
+                body: '• <strong>Contronominale:</strong> <em>P ⇒ Q</em> è equivalente a <strong>¬Q ⇒ ¬P</strong> (si scambia l\'ordine e si nega entrambi).<br>• <strong>Bicondizionale (⇔):</strong> equivale a <em>(P ⇒ Q) ∧ (Q ⇒ P)</em>; vera solo se P e Q hanno lo stesso valore di verità.<br>• <strong>Deduzioni valide:</strong> <em>Modus Ponens</em> (P ⇒ Q, P ⊢ Q) e <em>Modus Tollens</em> (P ⇒ Q, ¬Q ⊢ ¬P).'
               }
             ],
             questions: [
@@ -799,50 +915,99 @@
           },
           {
             id: 'u2_n2',
-            title: 'Valutazione di Enunciati',
+            title: 'Enunciati a 2 Variabili e De Morgan',
             icon: '✓',
             learn: [
               {
                 tag: 'Congiunzione e Disgiunzione',
                 icon: '🧩',
-                title: 'Come smontare una formula',
-                body: '• <strong>p ∧ q (AND):</strong> vera solo se sono vere <strong>entrambe</strong>.<br>• <strong>p ∨ q (OR inclusivo):</strong> vera se almeno una è vera.<br>• <strong>(p ∨ q) ∧ ¬(p ∧ q) (OR esclusivo / aut):</strong> vera solo se esattamente una è vera e l\'altra è falsa.'
+                title: 'Vel (∨ inclusivo) vs Aut (esclusivo)',
+                body: '• In matematica la "o" è sempre <strong>inclusiva (vel, ∨)</strong>: basta almeno un enunciato vero (es. <em>"3+4=7 o Napoleone era imperatore romano"</em> è VERA).<br>• L\'<strong>aut (o esclusivo)</strong> si scrive <strong>(p ∨ q) ∧ ¬(p ∧ q)</strong>: vera solo quando uno è vero e l\'altro falso.<br>• <strong>(p ∨ q) ∧ (p ⇔ q)</strong> è vera solo quando <em>p</em> e <em>q</em> sono entrambi VERI.'
+              },
+              {
+                tag: 'Leggi di De Morgan',
+                icon: '⚡',
+                title: 'Tautologie, Contraddizioni e De Morgan',
+                body: '• <strong>Tautologia:</strong> sempre vera (es. <em>P ∨ ¬P</em>, "piove o non piove").<br>• <strong>Contraddizione:</strong> sempre falsa (es. <em>P ∧ ¬P</em>, "piove e non piove").<br>• <strong>De Morgan:</strong> <em>¬(P ∨ Q) ≡ (¬P) ∧ (¬Q)</em> e <em>¬(P ∧ Q) ≡ (¬P) ∨ (¬Q)</em>.<br>• Inoltre <em>A ⇒ B ≡ (¬A) ∨ B</em>.'
               },
               {
                 tag: 'Trucco d\'esame',
                 icon: '🔢',
-                title: 'Attenzione ai finti numeri primi!',
-                body: 'Nell\'esercizio 2 spesso compaiono quadrati o potenze mascherati: <strong>121 = 11²</strong>, <strong>169 = 13²</strong>, <strong>256 = 2⁸</strong>, <strong>512 = 2⁹</strong>. Controlla sempre la divisibilità per 2, 3, 5, 7 e 11!'
+                title: 'Potenze di 2 e finti numeri primi',
+                body: 'Come verificare se un numero è potenza di 2? Dividi ripetutamente per 2 fino a ottenere 1! Ricorda: <strong>128 = 2⁷</strong>, <strong>256 = 2⁸</strong>, <strong>512 = 2⁹</strong>, <strong>1024 = 2¹⁰</strong>. Attenzione ai composti camuffati: <strong>121 = 11²</strong>, <strong>111 = 3·37</strong>, <strong>91 = 7·13</strong>.'
               }
             ],
             questions: [
               {
                 type: 'mcq',
-                question: 'Dato E = (p ⇒ q) ∧ (q ∧ p), quando E è VERO?',
-                options: ['Quando p e q sono entrambi veri', 'Quando p è falso', 'Quando q è falso', 'Sempre'],
-                answer: 0,
-                explanation: 'Affinché la congiunzione sia vera serve q ∧ p vero, quindi sia p che q devono essere veri.'
+                question: 'In quale unico caso la formula E = (p ⇒ q) ⇒ (q ⇒ p) è FALSA?',
+                options: ['p VERO e q VERO', 'p FALSO e q VERO', 'p VERO e q FALSO', 'p FALSO e q FALSO'],
+                answer: 1,
+                explanation: 'E è falsa solo se (p ⇒ q) è V e (q ⇒ p) è F, il che accade unicamente quando p è FALSO e q è VERO.'
               },
               {
                 type: 'mcq',
-                question: 'Dato E = (p ∨ q) ∧ ¬(p ∧ q), che connettivo rappresenta?',
-                options: ['Congiunzione', 'Disgiunzione esclusiva (aut): vero se solo una tra p e q è vera', 'Implicazione', 'Tautologia'],
+                question: 'Cosa puoi dire della formula P = ((¬a) ∧ b) ⇔ (a ∨ (¬b))?',
+                options: ['È una tautologia (sempre vera)', 'È una contraddizione (sempre falsa)', 'È vera solo se a e b sono entrambi veri', 'Equivale a a ⇒ b'],
                 answer: 1,
-                explanation: 'Almeno una deve essere vera (p ∨ q) e non devono essere entrambe vere ¬(p ∧ q).'
+                explanation: 'Per le leggi di De Morgan, a ∨ (¬b) è la negazione di (¬a) ∧ b. Quindi i due lati hanno sempre valore di verità opposto: P è sempre FALSA.'
+              },
+              {
+                type: 'mcq',
+                question: 'Quando l\'enunciato E = (p ∨ q) ∧ (p ⇔ q) assume valore di verità VERO?',
+                options: ['Quando p e q sono entrambi VERI', 'Quando p e q sono entrambi FALSI', 'Quando almeno uno è VERO', 'Sempre'],
+                answer: 0,
+                explanation: 'Serve p ⇔ q vera (stesso valore) e p ∨ q vera (almeno una vera): quindi devono essere entrambi VERI.'
               },
               {
                 type: 'tf',
-                question: 'Il numero 121 è un numero primo.',
-                options: ['Vero', 'Falso'],
-                answer: 1,
-                explanation: 'Falso! 121 = 11 × 11 = 11², quindi è composto.'
-              },
-              {
-                type: 'tf',
-                question: 'Il numero 512 è una potenza di 2.',
+                question: 'Il numero 1024 è una potenza di 2.',
                 options: ['Vero', 'Falso'],
                 answer: 0,
-                explanation: 'Vero! 512 = 2⁹.'
+                explanation: 'Vero! 1024 = 2¹⁰.'
+              }
+            ]
+          },
+          {
+            id: 'u2_n3',
+            title: 'Formule a 3 Variabili (p₁, p₂, p₃)',
+            icon: '🎛️',
+            learn: [
+              {
+                tag: 'Strategia rapida',
+                icon: '🎛️',
+                title: 'Sostituisci V e F dall\'interno verso l\'esterno',
+                body: 'Con tre enunciati <em>p₁, p₂, p₃</em>, determina subito i tre valori V/F, poi semplifica le parentesi più interne.<br>Ricorda le scorciatoie:<br>• <strong>V ∨ (...) = V</strong><br>• <strong>F ∧ (...) = F</strong><br>• <strong>F ⇒ (...) = V</strong>'
+              }
+            ],
+            questions: [
+              {
+                type: 'mcq',
+                question: 'Con p₁ = V, p₂ = F, p₃ = F, quanto vale ((¬p₁) ∧ p₃) ⇒ (p₂ ∨ (¬p₃))?',
+                options: ['VERO', 'FALSO', 'Dipende da p₂', 'Indeterminato'],
+                answer: 0,
+                explanation: 'La premessa (¬p₁) ∧ p₃ è F ∧ F = F. Un\'implicazione con premessa falsa è sempre VERA!'
+              },
+              {
+                type: 'mcq',
+                question: 'Sia P = ((p₁ ∨ p₂) ∧ (¬p₃)) ⇔ (¬p₁). Se p₁ = V, p₂ = V, p₃ = V, quanto vale P?',
+                options: ['VERO', 'FALSO', 'Indeterminato', 'Dipende da p₂'],
+                answer: 0,
+                explanation: 'Lato sinistro: (V ∨ V) ∧ F = F. Lato destro: ¬p₁ = F. Poiché F ⇔ F è VERO, P = VERO.'
+              },
+              {
+                type: 'mcq',
+                question: 'Sia P = (p₁ ∧ (p₂ ⇒ p₃)) ∨ (p₁ ⇔ (¬p₃)). Se p₁ = F, p₂ = V, p₃ = V, quanto vale P?',
+                options: ['VERO', 'FALSO', 'Dipende da p₂', 'Mai vera'],
+                answer: 0,
+                explanation: 'Il secondo termine della disgiunzione è p₁ ⇔ (¬p₃) = F ⇔ F = V. Quindi F ∨ V = VERO.'
+              },
+              {
+                type: 'tf',
+                question: 'Con p₁ = V, p₂ = F, p₃ = F, la formula (p₁ ∧ (¬p₂)) ⇔ ((¬p₁) ∨ p₃) è VERA.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! Lato sinistro: V ∧ V = V. Lato destro: F ∨ F = F. Quindi V ⇔ F = FALSO.'
               }
             ]
           }
@@ -864,8 +1029,14 @@
               {
                 tag: 'Definizioni',
                 icon: '🎯',
-                title: 'Iniettiva vs Suriettiva',
-                body: '• <strong>Iniettiva:</strong> a input diversi corrispondono output diversi. Per dimostrare che <em>non</em> è iniettiva basta trovare due numeri distinti con la stessa immagine (es. <em>f(0) = f(-2) = 0</em>).<br>• <strong>Suriettiva:</strong> ogni elemento del codominio viene raggiunto almeno una volta.'
+                title: 'Funzione, Iniettiva, Suriettiva, Biunivoca',
+                body: 'Una <strong>funzione</strong> <em>f: A → B</em> associa a <strong>ogni</strong> elemento di A <strong>uno e un solo</strong> elemento di B.<br>• <strong>Iniettiva:</strong> <em>a₁ ≠ a₂ ⇒ f(a₁) ≠ f(a₂)</em>, equivalente alla contronominale <strong>f(a₁) = f(a₂) ⇒ a₁ = a₂</strong>. Per smentirla basta un controesempio (es. <em>f(-1) = f(1)</em>).<br>• <strong>Suriettiva:</strong> <em>Im(f) = B</em> (ogni elemento di B è raggiunto da almeno un elemento di A).<br>• <strong>Biunivoca (biettiva):</strong> sia iniettiva sia suriettiva (es. tra insiemi <em>equipotenti</em>).'
+              },
+              {
+                tag: 'Immagine e Segno',
+                icon: '📊',
+                title: 'Trucchi per testare la suriettività',
+                body: 'Per verificare se <em>f</em> è suriettiva su ℤ o ℕ, controlla il segno e il minimo! Ad esempio per <em>f(x) = x² + 5</em>, poiché <em>x² ≥ 0</em> sempre, vale <em>f(x) ≥ 5</em>: i numeri minori di 5 non sono nell\'immagine ⇒ NON è suriettiva su ℤ.'
               }
             ],
             questions: [
@@ -878,10 +1049,17 @@
               },
               {
                 type: 'mcq',
-                question: 'Considera f: ℤ → ℤ definita da f(x) = -x(2 + x). È iniettiva?',
-                options: ['Sì, perché è un polinomio', 'No, perché f(0) = 0 e f(-2) = 0', 'Sì, su ℤ', 'Solo per x > 0'],
+                question: 'Considera f: ℤ → ℤ definita da f(x) = x² + 5. È iniettiva o suriettiva?',
+                options: ['Sia iniettiva sia suriettiva', 'Solo iniettiva', 'Solo suriettiva', 'Né iniettiva né suriettiva'],
+                answer: 3,
+                explanation: 'f(-1) = f(1) = 6 (non iniettiva) e f(x) ≥ 5 per ogni x ∈ ℤ (non suriettiva su ℤ).'
+              },
+              {
+                type: 'tf',
+                question: 'Per f: ℤ → ℤ definita da f(x) = x² - 1, esistono interi x tali che f(x) < -1.',
+                options: ['Vero', 'Falso'],
                 answer: 1,
-                explanation: 'Due elementi distinti (0 e -2) hanno la stessa immagine 0, quindi non è iniettiva.'
+                explanation: 'Falso! Poiché x² ≥ 0 per ogni x ∈ ℤ, si ha sempre f(x) = x² - 1 ≥ -1.'
               },
               {
                 type: 'tf',
@@ -907,10 +1085,24 @@
             questions: [
               {
                 type: 'input',
-                question: 'Sia f(x) = -x(2 + x) su ℤ. Quanto vale f(-2) + f(-1) + f(0) + f(1) + f(2)?',
+                question: 'Sia f(x) = x(1 - x) su ℤ. Quanto vale f(-2) + f(-1) + f(0) + f(1) + f(2)?',
                 placeholder: 'Inserisci il numero intero',
                 answer: ['-10'],
-                explanation: 'f(-2)=0, f(-1)=1, f(0)=0, f(1)=-3, f(2)=-8. Somma: 0 + 1 + 0 - 3 - 8 = -10.'
+                explanation: 'f(-2)=-6, f(-1)=-2, f(0)=0, f(1)=0, f(2)=-2. Somma: -6 - 2 + 0 + 0 - 2 = -10.'
+              },
+              {
+                type: 'input',
+                question: 'Sia f(x) = -x(x - 1)² su ℤ. Quanto vale f(-2) + f(-1) + f(0) + f(1) + f(2)?',
+                placeholder: 'Inserisci il numero intero',
+                answer: ['20'],
+                explanation: 'f(-2)=2·9=18, f(-1)=1·4=4, f(0)=0, f(1)=0, f(2)=-2·1=-2. Somma: 18 + 4 + 0 + 0 - 2 = 20.'
+              },
+              {
+                type: 'input',
+                question: 'Sia f(x) = x² - 1 su ℤ. Quanto vale f(-2) + f(-1) + f(0) + f(1) + f(2)?',
+                placeholder: 'Inserisci il numero intero',
+                answer: ['5'],
+                explanation: 'f(-2)=3, f(-1)=0, f(0)=-1, f(1)=0, f(2)=3. Somma: 3 + 0 - 1 + 0 + 3 = 5.'
               },
               {
                 type: 'input',
@@ -918,6 +1110,35 @@
                 placeholder: 'Inserisci il numero intero',
                 answer: ['-10'],
                 explanation: 'f(-2)=-12, f(-1)=-2, f(0)=0, f(1)=0, f(2)=4. Somma: -12 - 2 + 0 + 0 + 4 = -10.'
+              }
+            ]
+          },
+          {
+            id: 'u3_n3',
+            title: 'Proprietà Aritmetiche delle Funzioni',
+            icon: '✨',
+            learn: [
+              {
+                tag: 'Trucco dei numeri consecutivi',
+                icon: '✨',
+                title: 'Prodotti sempre pari e MCD con f(x)',
+                body: '• In <em>f(x) = x(1 - x)</em>, i fattori <em>x</em> e <em>1 - x</em> hanno parità opposta: uno è sempre pari, quindi <strong>f(x) è sempre pari</strong>!<br>• Per <em>f(x) = x² + 5</em>, ogni divisore comune di <em>x² + 5</em> e <em>x</em> divide 5: quindi se <em>x &gt; 5</em> è primo, <strong>MCD(f(x), x) = 1</strong>.'
+              }
+            ],
+            questions: [
+              {
+                type: 'tf',
+                question: 'Per la funzione f: ℤ → ℤ definita da f(x) = x(1 - x), il valore f(x) è pari per ogni x ∈ ℤ.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! Tra x e 1 - x uno è pari e l\'altro è dispari, quindi il loro prodotto è sempre pari.'
+              },
+              {
+                type: 'tf',
+                question: 'Per f(x) = x² + 5, se x > 5 è un numero primo, allora MCD(f(x), x) = 1.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! MCD(x² + 5, x) = MCD(5, x). Poiché x è primo e x > 5, non divide 5, dunque MCD = 1.'
               },
               {
                 type: 'mcq',
@@ -925,6 +1146,13 @@
                 options: ['Sempre', 'Mai', 'Se e solo se x è pari', 'Se e solo se x è dispari'],
                 answer: 2,
                 explanation: 'Se x è pari, x+1 è dispari e quindi (x+1)² è dispari. Se x è dispari, x+1 è pari e (x+1)² è pari.'
+              },
+              {
+                type: 'tf',
+                question: 'Esiste un numero intero y ∈ ℤ tale che y(1 - y) = 1.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! y(1 - y) è sempre pari (e inoltre è ≤ 0 per ogni intero y), quindi non può mai valere 1.'
               }
             ]
           }
@@ -946,37 +1174,44 @@
               {
                 tag: 'Regola fondamentale',
                 icon: '➗',
-                title: 'La condizione del resto: 0 ≤ r < b',
-                body: 'Dati <em>a, b ∈ ℕ</em> (con <em>b ≠ 0</em>), esistono unici quoziente <em>q</em> e resto <em>r</em> tali che:<br><strong>a = b · q + r</strong> con <strong>0 ≤ r &lt; b</strong>.<br><br>Il resto non può <strong>mai</strong> essere maggiore o uguale al divisore!'
+                title: 'Teorema della divisione euclidea (0 ≤ r < b)',
+                body: 'Per ogni <em>a, b ∈ ℕ</em> con <em>b ≠ 0</em> esistono e sono <strong>unici</strong> <em>q, r ∈ ℕ</em> tali che <strong>a = b · q + r</strong> con <strong>0 ≤ r &lt; b</strong>.<br>• Se <em>a &lt; b</em> (es. <strong>2 : 21</strong>): il quoziente è <strong>q = 0</strong> e il resto è <strong>r = a</strong> (2 caramelle a 21 bambini: 0 a testa, resto 2).<br>• <strong>0 : b</strong> ha q=0, r=0; <strong>a : 0</strong> è impossibile; <strong>0 : 0</strong> è indeterminata.'
               },
               {
                 tag: 'Esempio svolto',
                 icon: '✨',
-                title: 'Come dividere 26k + 53 per 26',
-                body: 'Riscrivi 53 usando il 26: <strong>53 = 26 · 2 + 1</strong>.<br>Quindi: <em>26k + 53 = 26(k + 2) + 1</em>.<br>Poiché <em>0 ≤ 1 &lt; 26</em>, il quoziente è <strong>k + 2</strong> e il resto è <strong>1</strong>.'
+                title: 'Come dividere 37k + 41 per 37',
+                body: 'Riscrivi 41 usando il 37: <strong>41 = 37 · 1 + 4</strong>.<br>Quindi: <em>37k + 41 = 37(k + 1) + 4</em>.<br>Poiché <em>0 ≤ 4 &lt; 37</em>, il quoziente è <strong>k + 1</strong> e il resto costante è <strong>4</strong>.'
               }
             ],
             questions: [
               {
                 type: 'mcq',
-                question: 'Fissato k ∈ ℕ, sia a = 26k + 53. Qual è il quoziente e il resto della divisione euclidea a : 26?',
-                options: ['q = k, r = 53', 'q = k + 2, r = 1', 'q = k + 1, r = 27', 'Dipende da k'],
+                question: 'Dato k ∈ ℕ, sia m = 37k + 41. Qual è il resto della divisione euclidea m : 37?',
+                options: ['41', '4 (costante per ogni k)', 'Dipende da k', '0'],
                 answer: 1,
-                explanation: '53 = 26·2 + 1, quindi a = 26k + 26·2 + 1 = 26(k + 2) + 1. Poiché 0 ≤ 1 < 26, q = k + 2 e r = 1.'
+                explanation: 'm = 37k + 37 + 4 = 37(k + 1) + 4. Poiché 0 ≤ 4 < 37, il resto è costantemente 4.'
               },
               {
                 type: 'mcq',
-                question: 'Sia s = 22k + 33 con k ∈ ℕ. Qual è il resto della divisione euclidea s : 22?',
-                options: ['33', '11 (costante)', '0', 'Dipende da k'],
+                question: 'Fissato k ∈ ℕ, sia n = 27k + 36. Qual è il resto della divisione euclidea n : 27?',
+                options: ['36', '9 (costante)', '0', 'Dipende da k'],
                 answer: 1,
-                explanation: '33 = 22·1 + 11, quindi s = 22(k + 1) + 11 con 0 ≤ 11 < 22. Il resto è sempre 11.'
+                explanation: 'n = 27(k + 1) + 9 con 0 ≤ 9 < 27: il resto è sempre 9 (e 9 divide sempre n).'
+              },
+              {
+                type: 'mcq',
+                question: 'Dato k ∈ ℕ, sia n = 21k + 16. Qual è il resto della divisione euclidea n : 7?',
+                options: ['16', '2 (costante)', '5', 'Dipende da k'],
+                answer: 1,
+                explanation: '21k è multiplo di 7 e 16 = 7·2 + 2, quindi n = 7(3k + 2) + 2: il resto modulo 7 è sempre 2.'
               },
               {
                 type: 'tf',
-                question: 'Per a = 26k + 53, il resto della divisione a : k è uguale a 53 per ogni k ≥ 54.',
+                question: 'Per m = 33k + 13, il resto della divisione euclidea m : k è uguale a 13 per ogni k > 13.',
                 options: ['Vero', 'Falso'],
                 answer: 0,
-                explanation: 'Vero! Se k ≥ 54, allora 0 ≤ 53 < k, quindi a = k·26 + 53 ha quoziente 26 e resto esattamente 53.'
+                explanation: 'Vero! Se k > 13 vale 0 ≤ 13 < k, quindi m = k·33 + 13 ha quoziente 33 e resto esattamente 13.'
               }
             ]
           },
@@ -988,17 +1223,30 @@
               {
                 tag: 'Proprietà chiave',
                 icon: '💎',
-                title: 'Algoritmo di Euclide e prodotto MCD·mcm',
-                body: '• <strong>MCD(a, b) = MCD(b, r)</strong> dove <em>r</em> è il resto di <em>a : b</em>.<br>• <strong>MCD(a, b) × mcm(a, b) = a × b</strong>.<br>• Se <em>p</em> è primo e non divide <em>n</em>, allora <strong>MCD(p, n) = 1</strong>.'
+                title: 'Algoritmo Euclideo, MCD e mcm',
+                body: '• <strong>Algoritmo di Euclide:</strong> <strong>MCD(a, b) = MCD(b, r)</strong> (e per sottrazioni: <em>MCD(a, b) = MCD(a − b, b)</em>).<br>• <strong>Proprietà d\'oro:</strong> <strong>a × b = MCD(a, b) × mcm(a, b)</strong> (e <em>MCD</em> divide sempre <em>mcm</em>).<br>• <strong>Con un primo p:</strong> <em>MCD(a, p)</em> può essere solo <strong>1</strong> (se p non divide a) o <strong>p</strong> (se p divide a). Per <em>n = 3p² + 1</em>, ogni divisore comune divide 1 ⇒ <strong>MCD(n, p) = 1</strong>!'
+              },
+              {
+                tag: 'Primalità di espressioni',
+                icon: '🔎',
+                title: 'Numeri primi, 1 non è primo e parità',
+                body: '• Un numero <em>p ≥ 2</em> è primo se ha solo due divisori (1 e sé stesso). <strong>1 non è primo</strong> (altrimenti cadrebbe l\'unicità della scomposizione!). Tutti i primi sono dispari eccetto <strong>2</strong>.<br>• Se <em>m = 39k + 13 = 13(3k + 1)</em>, è primo <strong>solo per k = 0</strong>.<br>• In <em>n = 3p² + 1</em>, per ogni primo <em>p &gt; 2</em> si ottiene un numero pari &gt; 2 (composto): solo <strong>p = 2</strong> dà <em>n = 13</em> (primo).'
               }
             ],
             questions: [
               {
                 type: 'mcq',
-                question: 'Sia p > 3 un numero primo e n = p² + 6. Quanto vale MCD(n, p)?',
-                options: ['p', '6', '1', 'p²'],
-                answer: 2,
-                explanation: 'n = p·p + 6. Quindi MCD(n, p) = MCD(p, 6). Poiché p > 3 è primo, non è né 2 né 3, dunque MCD(p, 6) = 1.'
+                question: 'Sia p ∈ ℕ un numero primo e n = 3p² + 1. Quanti primi p rendono anche n un numero primo?',
+                options: ['Nessuno', 'Un unico valore (p = 2)', 'Due valori', 'Infiniti'],
+                answer: 1,
+                explanation: 'Per p = 2 si ha n = 13 (primo). Per ogni primo dispari p > 2, 3p² è dispari, quindi 3p² + 1 è pari e maggiore di 2, dunque composto.'
+              },
+              {
+                type: 'mcq',
+                question: 'Dato m = 39k + 13 (con k ∈ ℕ), quanto vale MCD(13, m)?',
+                options: ['Dipende da k', 'Sempre 13 (costante)', 'Sempre 1', '39'],
+                answer: 1,
+                explanation: 'm = 13(3k + 1) è sempre multiplo di 13, quindi MCD(13, m) = 13 per ogni k ∈ ℕ.'
               },
               {
                 type: 'input',
@@ -1008,11 +1256,47 @@
                 explanation: 'MCD(a, b) × mcm(a, b) = a × b, quindi 6 × 72 = 432.'
               },
               {
+                type: 'tf',
+                question: 'Per n = 17k + 19, esistono infiniti valori di k ∈ ℕ per cui n non è primo.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! Per ogni k = 19t (con t ≥ 1), n = 19(17t + 1) è composto.'
+              }
+            ]
+          },
+          {
+            id: 'u4_n3',
+            title: 'Fattorizzazione e Grandi Prodotti',
+            icon: '🧮',
+            learn: [
+              {
+                tag: 'Scomposizione in fattori primi',
+                icon: '🧮',
+                title: 'Contare i fattori in un prodotto',
+                body: 'Se <em>n</em> è il prodotto di tutti i numeri dispari da 21 a 99, per sapere quale potenza di 11 divide <em>n</em>, conta tutti i multipli dispari di 11 nell\'intervallo: <strong>33, 55, 77, 99</strong>.<br>Ognuno porta un fattore 11 ⇒ <strong>11⁴ divide n</strong>, ma <strong>11⁵ no</strong>!'
+              }
+            ],
+            questions: [
+              {
                 type: 'mcq',
-                question: 'Dato m = 34k + 17 (con k ∈ ℕ), per quale valore di k il numero m è primo?',
-                options: ['Per ogni k', 'Per k = 0 (m = 17)', 'Per nessun k', 'Solo per k pari'],
+                question: 'Sia n il prodotto di tutti i numeri dispari da 21 a 99. Qual è la massima potenza di 11 che divide n?',
+                options: ['11²', '11³', '11⁴', '11⁵'],
+                answer: 2,
+                explanation: 'I multipli dispari di 11 tra 21 e 99 sono 33, 55, 77 e 99 (4 fattori, nessuno divisibile per 121): quindi 11⁴ divide n e 11⁵ no.'
+              },
+              {
+                type: 'tf',
+                question: 'Se n = 21 × 23 × 25 × ... × 99, allora 245 è un divisore di n.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! 245 = 49 × 5, e sia 49 sia multipli di 5 (come 25 o 35) compaiono nel prodotto.'
+              },
+              {
+                type: 'tf',
+                question: 'Se n = 21 × 23 × 25 × ... × 99, allora 98 è un divisore di n.',
+                options: ['Vero', 'Falso'],
                 answer: 1,
-                explanation: 'm = 17(2k + 1). Se k = 0 si ottiene 17 che è primo; per k ≥ 1 è sempre multiplo proprio di 17 quindi composto.'
+                explanation: 'Falso! n è prodotto di soli numeri dispari, quindi è dispari e non può essere divisibile per 98 (che è pari).'
               }
             ]
           }
@@ -1034,8 +1318,8 @@
               {
                 tag: 'Convessità',
                 icon: '⬛',
-                title: 'Quando una figura è convessa?',
-                body: 'Una figura <em>F</em> è <strong>convessa</strong> se, presi due qualsiasi punti al suo interno, il segmento che li unisce sta <strong>tutto</strong> dentro <em>F</em>.<br>• L\'<strong>intersezione</strong> di due convesse è sempre convessa.<br>• L\'<strong>unione</strong> di due convesse può essere concava!'
+                title: 'Figure convesse, intersezione e unione',
+                body: 'Una figura <em>F</em> è <strong>convessa</strong> se per ogni coppia di punti <em>P, Q ∈ F</em> il segmento <em>PQ</em> è interamente contenuto in <em>F</em>.<br>• Un <strong>triangolo</strong> è sempre convesso; un poligono con ≥ 4 lati può essere concavo.<br>• Se <em>F</em> e <em>G</em> sono convesse, <strong>F ∩ G è sempre convessa</strong>, ma <strong>F ∪ G</strong> e <strong>R \\ F</strong> possono essere concave!'
               }
             ],
             questions: [
@@ -1064,14 +1348,20 @@
           },
           {
             id: 'u5_n2',
-            title: 'Poligoni, Assi e Pitagora',
+            title: 'Poligoni, Quadrilateri e Punti Notevoli',
             icon: '🔺',
             learn: [
               {
+                tag: 'Classificazione Quadrilateri',
+                icon: '🔷',
+                title: 'Quadrilateri e Trapezio inclusivo/esclusivo',
+                body: '• <strong>Trapezio (def. inclusiva):</strong> quadrilatero con <em>almeno</em> una coppia di lati paralleli ⇒ i parallelogrammi sono particolari trapezi.<br>• <strong>Trapezio (def. esclusiva):</strong> <em>solo</em> una coppia di lati paralleli ⇒ nessun parallelogramma è trapezio.<br>• <strong>Tutti i rombi</strong> sono parallelogrammi; il <strong>quadrato</strong> è sia rettangolo sia rombo!'
+              },
+              {
                 tag: 'Triangoli e poligoni',
                 icon: '🔺',
-                title: 'Punti notevoli e angoli interni',
-                body: '• La somma degli angoli interni di un poligono convesso di <em>n</em> lati è <strong>(n − 2) × 180°</strong>.<br>• Le <strong>mediane</strong> (baricentro) e le bisettrici (incentro) si incontrano <strong>sempre dentro</strong> il triangolo.<br>• Gli <strong>assi</strong> (circocentro) e le altezze (ortocentro) possono essere <strong>esterni</strong> (nei triangoli ottusangoli).'
+                title: 'Altezze esterne, punti notevoli e angoli',
+                body: '• Somma angoli interni di un <em>n</em>-gono convesso (triangolazione): <strong>(n − 2) × 180°</strong>.<br>• Ogni triangolo ha <strong>3 altezze</strong>: nel triangolo <strong>ottusangolo</strong> due altezze cadono esternamente sul prolungamento dei lati!<br>• <strong>Mediane</strong> (baricentro) e <strong>bisettrici</strong> (incentro) si incontrano <strong>sempre dentro</strong>; <strong>assi</strong> (circocentro) e <strong>altezze</strong> (ortocentro) possono essere <strong>esterni</strong>.'
               }
             ],
             questions: [
@@ -1080,7 +1370,21 @@
                 question: 'Gli assi di un triangolo si intersecano sempre in un punto interno al triangolo?',
                 options: ['Sì, sempre', 'No: in un triangolo ottusangolo il circocentro è esterno, in uno rettangolo è sull\'ipotenusa', 'No, non si intersecano mai', 'Solo nei triangoli scaleni'],
                 answer: 1,
-                explanation: 'Le mediane si incontrano sempre all\'interno (baricentro), ma gli assi (circocentro) e le altezze (ortocentro) no nei triangoli ottusangoli.'
+                explanation: 'Le mediane e le bisettrici si incontrano sempre all\'interno, ma assi e altezze possono incontrarsi fuori dal triangolo.'
+              },
+              {
+                type: 'tf',
+                question: 'Le bisettrici di un triangolo possono intersecarsi in un punto esterno al triangolo stesso.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! L\'incentro (incontro delle bisettrici) è sempre strettamente interno al triangolo.'
+              },
+              {
+                type: 'tf',
+                question: 'Qualche rombo è un rettangolo e tutti i rombi sono parallelogrammi.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! Il quadrato è sia rombo sia rettangolo, e ogni rombo ha lati opposti paralleli.'
               },
               {
                 type: 'input',
@@ -1088,13 +1392,42 @@
                 placeholder: 'Solo il numero',
                 answer: ['540'],
                 explanation: '(n - 2) × 180° = (5 - 2) × 180° = 540°.'
+              }
+            ]
+          },
+          {
+            id: 'u5_n3',
+            title: 'Figure su Griglia e Pitagora',
+            icon: '🗺️',
+            learn: [
+              {
+                tag: 'Trucco della griglia',
+                icon: '🗺️',
+                title: 'Calcolare aree per sottrazione',
+                body: 'Su una griglia a quadretti di area <em>1 m²</em>:<br>• Per un rettangolo: <strong>base × altezza</strong>.<br>• Per un triangolo: <strong>(base × altezza) / 2</strong>.<br>• Per la differenza <em>R \\ F</em>: <strong>Area(R) − Area(F)</strong>.'
+              }
+            ],
+            questions: [
+              {
+                type: 'input',
+                question: 'In un rettangolo R di area 35 m² è disegnata una figura F di area 8 m². Quanto misura l\'area della differenza R \\ F (in m²)?',
+                placeholder: 'Solo il numero',
+                answer: ['27'],
+                explanation: 'Poiché F è interamente contenuta in R, Area(R \\ F) = 35 - 8 = 27 m².'
+              },
+              {
+                type: 'input',
+                question: 'Su una griglia con quadretti di lato 1 m, un triangolo rettangolo ha cateti di 3 m e 3 m. Qual è la sua area in m²?',
+                placeholder: 'Es. 4.5',
+                answer: ['4.5', '4,5'],
+                explanation: 'Area = (3 × 3) / 2 = 4,5 m².'
               },
               {
                 type: 'tf',
-                question: 'Le tre mediane di un triangolo si intersecano sempre in un punto interno al triangolo (baricentro).',
+                question: 'Nel piano euclideo, la relazione di incidenza fra rette è transitiva.',
                 options: ['Vero', 'Falso'],
-                answer: 0,
-                explanation: 'Vero! A differenza di assi e altezze, il baricentro è sempre interno.'
+                answer: 1,
+                explanation: 'Falso! Se r è incidente a s e s è incidente a t, le rette r e t possono benissimo essere parallele!'
               }
             ]
           }
@@ -1117,7 +1450,7 @@
                 tag: 'Formula di Eulero',
                 icon: '⬡',
                 title: 'V − S + F = 2',
-                body: 'Per ogni poliedro convesso vale:<br><strong>Vertici − Spigoli + Facce = 2</strong>.<br><br>• Un <strong>prisma</strong> a base <em>n</em>-gonale ha sempre <strong>3n spigoli</strong> (multiplo di 3).<br>• Una <strong>piramide</strong> a base <em>n</em>-gonale ha sempre <strong>2n spigoli</strong> (sempre pari).'
+                body: 'Per ogni poliedro convesso vale sempre:<br><strong>Vertici − Spigoli + Facce = 2</strong>.<br><br>Se ti propongono un poliedro convesso con 98 vertici, 200 spigoli e 100 facce, calcola subito: <em>98 − 200 + 100 = −2 ≠ 2</em> ⇒ <strong>impossibile!</strong>'
               }
             ],
             questions: [
@@ -1130,30 +1463,66 @@
               },
               {
                 type: 'tf',
-                question: 'Esistono dei prismi aventi 361 spigoli.',
+                question: 'Nessun poliedro convesso può avere 98 vertici, 200 spigoli e 100 facce.',
                 options: ['Vero', 'Falso'],
-                answer: 1,
-                explanation: 'Falso! Un prisma a base n-gonale ha sempre 3n spigoli (multiplo di 3). 3+6+1=10 non è divisibile per 3.'
+                answer: 0,
+                explanation: 'Vero! V - S + F = 98 - 200 + 100 = -2 ≠ 2, quindi viola la formula di Eulero.'
               },
               {
                 type: 'tf',
                 question: 'Nello spazio euclideo esistono poliedri regolari con facce esagonali.',
                 options: ['Vero', 'Falso'],
                 answer: 1,
-                explanation: 'Falso! Ogni angolo di un esagono regolare è 120°; mettendone anche solo 3 in un vertice si ottiene 360° (si ottiene un piano, non un solido).'
+                explanation: 'Falso! Ogni angolo di un esagono regolare è 120°; mettendone anche solo 3 in un vertice si ottiene 360° (un piano, non un solido).'
               }
             ]
           },
           {
             id: 'u6_n2',
-            title: 'Rette e Piani nello Spazio',
+            title: 'Prismi e Piramidi',
+            icon: '🔺',
+            learn: [
+              {
+                tag: 'Formule rapide',
+                icon: '📏',
+                title: 'Prismi vs Piramidi (base di n lati)',
+                body: '• <strong>Prisma</strong> a base <em>n</em>-gonale: <strong>V = 2n</strong>, <strong>S = 3n</strong> (multiplo di 3!), <strong>F = n + 2</strong>.<br>• <strong>Piramide</strong> a base <em>n</em>-gonale: <strong>V = n + 1</strong>, <strong>S = 2n</strong> (sempre pari!), <strong>F = n + 1</strong> (V = F!).'
+              }
+            ],
+            questions: [
+              {
+                type: 'tf',
+                question: 'Esiste una piramide con 95 vertici, 188 spigoli e 95 facce.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! Una piramide a base 94-gonale ha V = 94+1 = 95, S = 2·94 = 188, F = 94+1 = 95.'
+              },
+              {
+                type: 'tf',
+                question: 'Esiste un prisma con 146 vertici, 219 spigoli e 75 facce.',
+                options: ['Vero', 'Falso'],
+                answer: 0,
+                explanation: 'Vero! Un prisma a base 73-gonale ha V = 2·73 = 146, S = 3·73 = 219, F = 73+2 = 75.'
+              },
+              {
+                type: 'tf',
+                question: 'Esistono dei prismi aventi 361 spigoli.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! Un prisma ha sempre 3n spigoli (multiplo di 3), e 3+6+1=10 non è divisibile per 3.'
+              }
+            ]
+          },
+          {
+            id: 'u6_n3',
+            title: 'Rette, Piani e Solidi Platonici',
             icon: '🧭',
             learn: [
               {
                 tag: 'Spazio 3D',
                 icon: '🧭',
-                title: 'Rette sghembe e solidi platonici',
-                body: '• Nello spazio, due rette senza punti in comune possono essere <strong>parallele</strong> oppure <strong>sghembe</strong> (non stanno sullo stesso piano).<br>• I <strong>5 solidi platonici</strong> sono: tetraedro, cubo (facce quadrate), ottaedro, dodecaedro e icosaedro.'
+                title: 'Rette complanari, sghembe e piani',
+                body: '• Due rette nello spazio sono <strong>complanari</strong> (parallele o incidenti) se esiste un piano che le contiene entrambe; sono <strong>sghembe</strong> se <strong>non esiste alcun piano</strong> che le contenga entrambe.<br>• <em>Attenzione dagli appunti:</em> dire "stanno su piani distinti" NON basta per dire che sono sghembe!<br>• Sghembità tra rette e perpendicolarità tra piani <strong>non</strong> sono transitive.'
               }
             ],
             questions: [
@@ -1166,10 +1535,17 @@
               },
               {
                 type: 'tf',
-                question: 'Nello spazio euclideo esistono rette perpendicolari a una terza retta e perpendicolari tra loro.',
+                question: 'La relazione di perpendicolarità fra piani nello spazio è transitiva.',
                 options: ['Vero', 'Falso'],
-                answer: 0,
-                explanation: 'Vero! Basta pensare ai tre spigoli di un cubo che convergono in un vertice (o agli assi cartesiani x, y, z).'
+                answer: 1,
+                explanation: 'Falso! Due pareti parallele di una stanza sono entrambe perpendicolari al pavimento, ma non sono perpendicolari tra loro.'
+              },
+              {
+                type: 'tf',
+                question: 'Se r, t sono sghembe e s, t sono sghembe, allora anche r, s sono necessariamente sghembe.',
+                options: ['Vero', 'Falso'],
+                answer: 1,
+                explanation: 'Falso! r e s possono essere parallele o incidenti tra loro.'
               },
               {
                 type: 'mcq',
@@ -1185,7 +1561,7 @@
     ];
 
     // =========================================================================
-    // 2. BANCA DATI SIMULAZIONE ESAME SCRITTO (Esercizi 1..6 reali con varianti)
+    // 2. BANCA DATI AMPLIATA SIMULAZIONE ESAME SCRITTO (Esercizi 1..6 reali)
     // =========================================================================
     const EXAM_BANK = {
       1: [
@@ -1201,7 +1577,73 @@
           ]
         },
         {
-          title: 'Esercizio 1 · Relazioni in ℕ',
+          title: 'Esercizio 1 · Relazioni in ℤ (I Appello 08/01/2025)',
+          prompt: 'Sia ℤ l\'insieme dei numeri interi e consideriamo la relazione interna R su ℤ definita da: <strong>x R y ⇔ x + 3y è multiplo di 3</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: per x = 1, 1 + 3(1) = 4 non è multiplo di 3.' },
+            { label: 'b)', text: 'Esistono infiniti numeri x ∈ ℤ tali che x R x.', isTrue: true, why: 'Vera: vale per tutti gli x multipli di 3, che sono infiniti.' },
+            { label: 'c)', text: 'La relazione R è transitiva.', isTrue: true, why: 'Vera: x R y ⇔ 3 | x. Se 3 | x e 3 | y, allora 3 | x, dunque x R z.' },
+            { label: 'd)', text: 'Se x, y ∈ ℤ verificano x R y, allora entrambi i numeri x e y sono divisibili per 3.', isTrue: false, why: 'Falsa: y può essere qualunque intero (es. 3 R 1 è vero perché 3 + 3 = 6).' },
+            { label: 'e)', text: 'La relazione R è simmetrica.', isTrue: false, why: 'Falsa: 3 R 1 è vero, ma 1 R 3 è falso (1 + 9 = 10).' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni in ℤ (I Appello 08/01/2025 Var.)',
+          prompt: 'Sia ℤ l\'insieme dei numeri interi e consideriamo la relazione interna R su ℤ definita da: <strong>x R y ⇔ 5x + y è multiplo di 5</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Se x, y ∈ ℤ verificano x R y, allora almeno uno tra i numeri x e y è divisibile per 5.', isTrue: true, why: 'Vera: poiché 5x è multiplo di 5, x R y ⇔ 5 | y, quindi y è divisibile per 5.' },
+            { label: 'b)', text: 'La relazione R è simmetrica.', isTrue: false, why: 'Falsa: 1 R 5 è vero (10 mult. di 5), ma 5 R 1 è falso (26 non mult. di 5).' },
+            { label: 'c)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: 1 R 1 è falso (6 non mult. di 5).' },
+            { label: 'd)', text: 'Esiste al più un numero x ∈ ℤ tale che x R x.', isTrue: false, why: 'Falsa: vale per infiniti multipli di 5.' },
+            { label: 'e)', text: 'La relazione R è transitiva.', isTrue: true, why: 'Vera: se 5 | y e 5 | z, allora 5 | z, dunque x R z.' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni in ℤ (II Appello 22/01/2025)',
+          prompt: 'Sia ℤ l\'insieme dei numeri interi e consideriamo la relazione interna R su ℤ definita da: <strong>x R y ⇔ x · y¹⁰⁰ è dispari</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: per x pari, x · x¹⁰⁰ è pari.' },
+            { label: 'b)', text: 'Se x, y ∈ ℤ verificano x R y, allora entrambi i numeri x e y sono necessariamente dispari.', isTrue: true, why: 'Vera: un prodotto è dispari se e solo se ogni fattore è dispari.' },
+            { label: 'c)', text: 'La relazione R è simmetrica.', isTrue: true, why: 'Vera: x dispari e y dispari è una condizione simmetrica.' },
+            { label: 'd)', text: 'Esiste almeno una coppia (x, y) ∈ ℤ × ℤ tale che x R y e y è pari.', isTrue: false, why: 'Falsa: se y è pari, y¹⁰⁰ è pari e il prodotto è pari.' },
+            { label: 'e)', text: 'La relazione R è transitiva.', isTrue: true, why: 'Vera: se x, y sono dispari e y, z sono dispari, allora x, z sono dispari.' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni su A (III Appello 07/02/2025)',
+          prompt: 'Consideriamo l\'insieme A = {n ∈ ℕ : n ≥ 1000} e la relazione R su A definita da: <strong>a R b ⇔ a + b² è dispari</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Se a, b ∈ A verificano a R b, allora a è necessariamente dispari poiché b² è pari.', isTrue: false, why: 'Falsa: b² non è sempre pari (es. a = 1000, b = 1001).' },
+            { label: 'b)', text: 'Dati a, b ∈ A, l\'enunciato "a R b" è falso se e solo se "(a + 1) R b" è vero.', isTrue: true, why: 'Vera: aggiungere 1 ad a cambia la parità di a + b².' },
+            { label: 'c)', text: 'Se a, b ∈ A verificano a R b, allora la somma a + b è necessariamente dispari.', isTrue: true, why: 'Vera: b² ha la stessa parità di b, quindi a + b² dispari ⇔ a + b dispari.' },
+            { label: 'd)', text: 'Se a, b ∈ A verificano a R b, allora entrambi i numeri a e b sono necessariamente dispari.', isTrue: false, why: 'Falsa: se entrambi fossero dispari, a + b² sarebbe pari.' },
+            { label: 'e)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: a + a² = a(a + 1) è sempre pari.' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni in ℕ (Prova 10/06/2025)',
+          prompt: 'Nell\'insieme dei numeri naturali ℕ, consideriamo la relazione interna R definita da: <strong>a R b ⇔ 2a + b² è pari</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'a R b se e solo se i numeri a e b sono entrambi pari.', isTrue: false, why: 'Falsa: a può essere dispari (es. 1 R 2 ⇒ 2 + 4 = 6 pari).' },
+            { label: 'b)', text: 'a R b se e solo se b è pari.', isTrue: true, why: 'Vera: 2a è sempre pari, quindi tutto dipende solo da b² pari ⇔ b pari.' },
+            { label: 'c)', text: 'La relazione R è simmetrica.', isTrue: false, why: 'Falsa: 1 R 2 è vero, ma 2 R 1 è falso.' },
+            { label: 'd)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: 1 R 1 è falso (2 + 1 = 3).' },
+            { label: 'e)', text: 'Esistono infiniti numeri naturali n tali che n R n.', isTrue: true, why: 'Vera: vale per tutti gli n pari, che sono infiniti.' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni in ℕ (Prova 10/06/2025 Var.)',
+          prompt: 'Nell\'insieme dei numeri naturali ℕ, consideriamo la relazione interna R definita da: <strong>a R b ⇔ il prodotto a × b è pari</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'a R b se e solo se i numeri a e b sono entrambi pari.', isTrue: false, why: 'Falsa: basta che uno solo dei due sia pari.' },
+            { label: 'b)', text: 'a R b se e solo se è pari almeno uno fra i due numeri a e b.', isTrue: true, why: 'Vera: un prodotto è pari ⇔ almeno un fattore è pari.' },
+            { label: 'c)', text: 'La relazione R è simmetrica.', isTrue: true, why: 'Vera: a × b = b × a.' },
+            { label: 'd)', text: 'La relazione R è transitiva.', isTrue: false, why: 'Falsa: 1 R 2 e 2 R 3 sono vere, ma 1 R 3 è falsa.' },
+            { label: 'e)', text: 'Esiste almeno una coppia di numeri naturali entrambi dispari (a, b) tali che a R b.', isTrue: false, why: 'Falsa: dispari × dispari è sempre dispari.' }
+          ]
+        },
+        {
+          title: 'Esercizio 1 · Relazioni in ℕ (Prova 02/09/2025)',
           prompt: 'Nell\'insieme dei numeri naturali ℕ, consideriamo la relazione interna R definita da: <strong>x R y ⇔ il prodotto x · y è dispari</strong>. Indicare quali affermazioni sono corrette:',
           options: [
             { label: 'a)', text: 'x R y se e solo se x e y sono entrambi dispari.', isTrue: true, why: 'Vera: basta un fattore pari per rendere il prodotto pari.' },
@@ -1212,14 +1654,14 @@
           ]
         },
         {
-          title: 'Esercizio 1 · Relazioni in ℕ',
-          prompt: 'Nell\'insieme ℕ, consideriamo la relazione R definita da: <strong>x R y ⇔ 3x + 2y è pari</strong>. Indicare quali affermazioni sono corrette:',
+          title: 'Esercizio 1 · Relazioni in ℕ (Prova 01/12/2025)',
+          prompt: 'Nell\'insieme dei numeri naturali ℕ, consideriamo la relazione interna R definita da: <strong>x R y ⇔ x² · y è dispari</strong>. Indicare quali affermazioni sono corrette:',
           options: [
-            { label: 'a)', text: 'x R y se e solo se x è pari.', isTrue: true, why: 'Vera: 2y è sempre pari, quindi 3x + 2y è pari ⇔ 3x è pari ⇔ x è pari.' },
-            { label: 'b)', text: 'x R y se e solo se entrambi x e y sono pari.', isTrue: false, why: 'Falsa: y può essere anche dispari (es. x=2, y=1 → 6+2=8 pari).' },
-            { label: 'c)', text: 'La relazione R è simmetrica.', isTrue: false, why: 'Falsa: 2 R 1 è vera (8 pari) ma 1 R 2 è falsa (7 dispari).' },
-            { label: 'd)', text: 'Esistono infiniti valori x per i quali x R x.', isTrue: true, why: 'Vera: tutti gli x pari soddisfano x R x.' },
-            { label: 'e)', text: 'La relazione R è antisimmetrica.', isTrue: false, why: 'Falsa: 2 R 4 e 4 R 2, ma 2 ≠ 4.' }
+            { label: 'a)', text: 'x R y se e solo se i numeri x e y sono entrambi dispari.', isTrue: true, why: 'Vera: x² · y è dispari ⇔ x² dispari e y dispari ⇔ x e y entrambi dispari.' },
+            { label: 'b)', text: 'x R y se e solo se almeno uno fra x e y è dispari.', isTrue: false, why: 'Falsa: es. 2² · 3 = 12 è pari.' },
+            { label: 'c)', text: 'La relazione R è riflessiva.', isTrue: false, why: 'Falsa: per x pari, x³ è pari.' },
+            { label: 'd)', text: 'Esistono infiniti valori x per i quali x R x.', isTrue: true, why: 'Vera: tutti i numeri dispari verificano x R x.' },
+            { label: 'e)', text: 'La relazione R è antisimmetrica.', isTrue: false, why: 'Falsa: 1 R 3 e 3 R 1, ma 1 ≠ 3.' }
           ]
         },
         {
@@ -1247,14 +1689,58 @@
           ]
         },
         {
-          title: 'Esercizio 2 · Logica Proposizionale',
-          prompt: 'Consideriamo due enunciati atomici p, q e l\'enunciato E definito da: <strong>(p ⇒ q) ∧ (q ∧ p)</strong>. Indicare in quali casi E è <strong>VERO</strong>:',
+          title: 'Esercizio 2 · Logica (I Appello 08/01/2025)',
+          prompt: 'Consideriamo gli enunciati atomici <strong>p₁ = "0 &lt; 3" (V)</strong>, <strong>p₂ = "MCD(2,3) = 2" (F)</strong>, <strong>p₃ = "2 è dispari" (F)</strong>. Indicare a quali delle seguenti formule si attribuisce il valore di verità <strong>VERO</strong>:',
           options: [
-            { label: 'a)', text: 'p = "111 è divisibile per 3" (V); q = "121 è primo" (F).', isTrue: false, why: 'Falsa: 121 = 11², quindi q è falso e q ∧ p è falso.' },
-            { label: 'b)', text: 'p = "777770 è pari" (V); q = "256 non è potenza di 2" (F).', isTrue: false, why: 'Falsa: 256 = 2⁸, quindi q è falso.' },
-            { label: 'c)', text: 'p = "256 è potenza di 2" (V); q = "73 è primo" (V).', isTrue: true, why: 'Vera: sia p che q sono veri, quindi (V ⇒ V) ∧ (V ∧ V) = V.' },
-            { label: 'd)', text: 'p = "3¹²⁴·7⁹⁸³·5²⁴ + 1 non è primo" (V?); q = "73 è primo" (V).', isTrue: false, why: 'Falsa: se la prima parte finisce in 1 non è necessariamente composta; in realtà la scelta univoca certa delle prove è la c (e controlla i casi noti).' },
-            { label: 'e)', text: 'p = "512 è potenza di 2" (V); q = "43 è primo" (V).', isTrue: true, why: 'Vera: 512 = 2⁹ (V) e 43 è primo (V), quindi E = V.' }
+            { label: 'a)', text: '(p₁ ⇒ (¬p₂)) ∨ (p₂ ⇒ p₃)', isTrue: true, why: 'Vera: (V ⇒ V) ∨ (F ⇒ F) = V ∨ V = V.' },
+            { label: 'b)', text: '(p₁ ∧ (¬p₂)) ⇔ ((¬p₁) ∨ p₃)', isTrue: false, why: 'Falsa: (V ∧ V) ⇔ (F ∨ F) = V ⇔ F = F.' },
+            { label: 'c)', text: '((¬p₁) ⇒ p₂) ∨ ((¬p₂) ∧ p₃)', isTrue: true, why: 'Vera: (F ⇒ F) ∨ (V ∧ F) = V ∨ F = V.' },
+            { label: 'd)', text: '((¬p₁) ∧ p₃) ⇒ (p₂ ∨ (¬p₃))', isTrue: true, why: 'Vera: la premessa (F ∧ F) è falsa, quindi l\'implicazione è vera.' },
+            { label: 'e)', text: '(p₁ ∨ p₂) ⇔ ((¬p₁) ∧ p₃)', isTrue: false, why: 'Falsa: (V ∨ F) ⇔ (F ∧ F) = V ⇔ F = F.' }
+          ]
+        },
+        {
+          title: 'Esercizio 2 · Logica (II Appello 22/01/2025)',
+          prompt: 'Consideriamo tre enunciati p₁, p₂, p₃ e la formula P = <strong>((p₁ ∨ p₂) ∧ (¬p₃)) ⇔ (¬p₁)</strong>. Indicare in quali casi P assume valore di verità <strong>VERO</strong>:',
+          options: [
+            { label: 'a)', text: 'p₁ = "1 < 2" (V), p₂ = "3 è primo" (V), p₃ = "4 è pari" (V).', isTrue: true, why: 'Vera: lato sinistro (V∨V)∧F = F; lato destro ¬p₁ = F ⇒ F ⇔ F = V.' },
+            { label: 'b)', text: 'p₁ = "3 < 4" (V), p₂ = "7 è primo" (V), p₃ = "3 è pari" (F).', isTrue: false, why: 'Falsa: lato sinistro V, lato destro F ⇒ V ⇔ F = F.' },
+            { label: 'c)', text: 'p₁ = "7 < 8" (V), p₂ = "4 è primo" (F), p₃ = "6 è pari" (V).', isTrue: true, why: 'Vera: lato sinistro (V∨F)∧F = F; lato destro F ⇒ F ⇔ F = V.' },
+            { label: 'd)', text: 'p₁ = "0 < 2" (V), p₂ = "9 è primo" (F), p₃ = "7 è pari" (F).', isTrue: false, why: 'Falsa: lato sinistro V, lato destro F ⇒ F.' },
+            { label: 'e)', text: 'p₁ = "9 < 6" (F), p₂ = "5 è primo" (V), p₃ = "2 è pari" (V).', isTrue: false, why: 'Falsa: lato sinistro F, lato destro V ⇒ F.' }
+          ]
+        },
+        {
+          title: 'Esercizio 2 · Logica (III Appello 07/02/2025)',
+          prompt: 'Consideriamo P = <strong>(p₁ ∧ (p₂ ⇒ p₃)) ∨ (p₁ ⇔ (¬p₃))</strong>. Indicare in quali casi P assume valore di verità <strong>VERO</strong>:',
+          options: [
+            { label: 'a)', text: 'p₁ = "1 < 2" (V), p₂ = "6 è primo" (F), p₃ = "7 è pari" (F).', isTrue: true, why: 'Vera: (V ∧ (F ⇒ F)) ∨ (V ⇔ V) = V ∨ V = V.' },
+            { label: 'b)', text: 'p₁ = "4 < 3" (F), p₂ = "7 è primo" (V), p₃ = "2 è pari" (V).', isTrue: true, why: 'Vera: F ∨ (F ⇔ F) = F ∨ V = V.' },
+            { label: 'c)', text: 'p₁ = "8 < 7" (F), p₂ = "3 è primo" (V), p₃ = "1 è pari" (F).', isTrue: false, why: 'Falsa: F ∨ (F ⇔ V) = F ∨ F = F.' },
+            { label: 'd)', text: 'p₁ = "8 < 2" (F), p₂ = "9 è primo" (F), p₃ = "8 è pari" (V).', isTrue: true, why: 'Vera: F ∨ (F ⇔ F) = F ∨ V = V.' },
+            { label: 'e)', text: 'p₁ = "9 < 6" (F), p₂ = "4 è primo" (F), p₃ = "3 è pari" (F).', isTrue: false, why: 'Falsa: F ∨ (F ⇔ V) = F.' }
+          ]
+        },
+        {
+          title: 'Esercizio 2 · Logica (Prova 10/06/2025)',
+          prompt: 'Consideriamo due enunciati p, q e l\'enunciato E = <strong>(p ⇒ q) ⇒ (q ⇒ p)</strong>. Indicare in quali casi E è <strong>VERO</strong>:',
+          options: [
+            { label: 'a)', text: 'p = "111 è divisibile per 11" (F); q = "73 è un numero primo" (V).', isTrue: false, why: 'Falsa: con p = F e q = V si ha (F ⇒ V) ⇒ (V ⇒ F) = V ⇒ F = F.' },
+            { label: 'b)', text: 'p = "1234 è divisibile per 3" (F); q = "285 è divisibile per 3" (V).', isTrue: false, why: 'Falsa: p = F (somma cifre 10) e q = V (somma cifre 15) ⇒ E = F.' },
+            { label: 'c)', text: 'p = "16 è un numero dispari" (F); q = "99 è un numero primo" (F).', isTrue: true, why: 'Vera: con p = F e q = F, entrambe le implicazioni sono vere ⇒ V ⇒ V = V.' },
+            { label: 'd)', text: 'p = "1496719336 è un numero primo" (F); q = "71 è un numero primo" (V).', isTrue: false, why: 'Falsa: p è pari > 2 (F), q è primo (V) ⇒ E = F.' },
+            { label: 'e)', text: 'p = "3963111 è divisibile per 3" (V); q = "555555551 è divisibile per 5" (F).', isTrue: true, why: 'Vera: p = V (somma cifre 24) e q = F ⇒ (V ⇒ F) è F, quindi F ⇒ (F ⇒ V) è V.' }
+          ]
+        },
+        {
+          title: 'Esercizio 2 · Logica (Prova 01/12/2025)',
+          prompt: 'Consideriamo due enunciati atomici p, q e l\'enunciato E = <strong>(p ∨ q) ∧ (p ⇔ q)</strong>. Indicare in quali casi E è <strong>VERO</strong>:',
+          options: [
+            { label: 'a)', text: 'p = "12 è un numero dispari" (F); q = "19 è un numero primo" (V).', isTrue: false, why: 'Falsa: p ⇔ q è falso.' },
+            { label: 'b)', text: 'p = "2¹⁰ + 1 è un numero pari" (F); q = "1024 è una potenza di 2" (V).', isTrue: false, why: 'Falsa: 2¹⁰ + 1 è dispari (p falso), quindi p ⇔ q è falso.' },
+            { label: 'c)', text: 'p = "1024 è una potenza di 2" (V); q = "73 è un numero primo" (V).', isTrue: true, why: 'Vera: sia p (1024 = 2¹⁰) sia q (73 primo) sono veri.' },
+            { label: 'd)', text: 'p = "256 non è potenza di 2" (F); q = "121 è primo" (F).', isTrue: false, why: 'Falsa: sono entrambi falsi, quindi p ∨ q è falso.' },
+            { label: 'e)', text: 'p = "512 è potenza di 2" (V); q = "123456789 è divisibile per 3" (V).', isTrue: true, why: 'Vera: 512 = 2⁹ (V) e somma cifre 45 multiplo di 3 (V) ⇒ E = V.' }
           ]
         },
         {
@@ -1279,6 +1765,50 @@
             { label: 'c)', text: 'Esistono dei numeri naturali x tali che x ed f(x) sono entrambi pari.', isTrue: false, why: 'Falsa: se x è pari, f(x) è dispari.' },
             { label: 'd)', text: 'La funzione f è suriettiva.', isTrue: false, why: 'Falsa: ad es. 0, 2, 3 non sono quadrati perfetti.' },
             { label: 'e)', text: 'L\'immagine della funzione f contiene solo numeri dispari.', isTrue: false, why: 'Falsa: f(1) = 4 è pari.' }
+          ]
+        },
+        {
+          title: 'Esercizio 3 · Funzioni in ℤ (III Appello 07/02/2025)',
+          prompt: 'Sia ℤ l\'insieme dei numeri interi e consideriamo la funzione <strong>f: ℤ → ℤ, f(x) = x² + 5</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'La funzione f è iniettiva.', isTrue: false, why: 'Falsa: f(-1) = f(1) = 6.' },
+            { label: 'b)', text: 'L\'immagine di f contiene sia dei numeri pari, sia dei numeri dispari.', isTrue: true, why: 'Vera: f(0) = 5 (dispari) e f(1) = 6 (pari).' },
+            { label: 'c)', text: 'La funzione f è suriettiva.', isTrue: false, why: 'Falsa: f(x) ≥ 5 per ogni x ∈ ℤ.' },
+            { label: 'd)', text: 'f(x) ≠ 5 per ogni x ∈ ℤ.', isTrue: false, why: 'Falsa: f(0) = 5.' },
+            { label: 'e)', text: 'Dato x ∈ ℤ, se x > 5 e x è un numero primo, allora MCD(f(x), x) = 1.', isTrue: true, why: 'Vera: MCD(x² + 5, x) = MCD(5, x) = 1.' }
+          ]
+        },
+        {
+          title: 'Esercizio 3 · Funzioni in ℤ (Prova 10/06/2025)',
+          prompt: 'Sull\'insieme ℤ dei numeri interi consideriamo <strong>f: ℤ → ℤ, f(x) = x(1 - x)</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'f(x) è pari per ogni x ∈ ℤ.', isTrue: true, why: 'Vera: x e 1 - x hanno parità opposta, quindi il prodotto è sempre pari.' },
+            { label: 'b)', text: 'Si ha: f(-2) + f(-1) + f(0) + f(1) + f(2) = -10.', isTrue: true, why: 'Vera: (-6) + (-2) + 0 + 0 + (-2) = -10.' },
+            { label: 'c)', text: 'Esiste almeno un valore y ∈ ℤ tale che f(y) = 1.', isTrue: false, why: 'Falsa: f(y) è sempre pari e ≤ 0.' },
+            { label: 'd)', text: 'La funzione f è iniettiva.', isTrue: false, why: 'Falsa: f(0) = f(1) = 0.' },
+            { label: 'e)', text: 'La funzione f è suriettiva.', isTrue: false, why: 'Falsa: non assume mai valori dispari né valori positivi.' }
+          ]
+        },
+        {
+          title: 'Esercizio 3 · Funzioni in ℤ (Prova 02/09/2025)',
+          prompt: 'Sull\'insieme ℤ dei numeri interi consideriamo <strong>f: ℤ → ℤ, f(x) = -x(x - 1)²</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Si ha: f(-2) + f(-1) + f(0) + f(1) + f(2) = 20.', isTrue: true, why: 'Vera: 18 + 4 + 0 + 0 + (-2) = 20.' },
+            { label: 'b)', text: 'La funzione f è iniettiva.', isTrue: false, why: 'Falsa: f(0) = f(1) = 0.' },
+            { label: 'c)', text: 'La funzione f è suriettiva.', isTrue: false, why: 'Falsa: ad esempio 1 non è raggiunto (per x ≤ -1 si ha f(x) ≥ 4, per x ≥ 0 si ha f(x) ≤ 0).' },
+            { label: 'd)', text: 'Per ogni x ∈ ℤ vale f(x) ≤ 0.', isTrue: false, why: 'Falsa: f(-1) = 4 > 0.' },
+            { label: 'e)', text: 'Nell\'immagine di f ci sono numeri positivi e numeri negativi.', isTrue: true, why: 'Vera: f(-2) = 18 > 0 e f(2) = -2 < 0.' }
+          ]
+        },
+        {
+          title: 'Esercizio 3 · Funzioni in ℤ (Prova 01/12/2025)',
+          prompt: 'Sull\'insieme ℤ dei numeri interi consideriamo <strong>f: ℤ → ℤ, f(x) = x² - 1</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Si ha: f(-2) + f(-1) + f(0) + f(1) + f(2) = 5.', isTrue: true, why: 'Vera: 3 + 0 + (-1) + 0 + 3 = 5.' },
+            { label: 'b)', text: 'La funzione f è iniettiva.', isTrue: false, why: 'Falsa: f(-1) = f(1) = 0.' },
+            { label: 'c)', text: 'Esistono dei numeri interi x per i quali si ha f(x) < -1.', isTrue: false, why: 'Falsa: x² ≥ 0 ⇒ x² - 1 ≥ -1.' },
+            { label: 'd)', text: 'Per ogni x ∈ ℤ vale f(x) ≥ 0.', isTrue: false, why: 'Falsa: f(0) = -1 < 0.' },
+            { label: 'e)', text: 'Nell\'immagine di f ci sono dei numeri positivi e dei numeri negativi.', isTrue: true, why: 'Vera: f(0) = -1 < 0 e f(2) = 3 > 0.' }
           ]
         },
         {
@@ -1317,14 +1847,91 @@
           ]
         },
         {
-          title: 'Esercizio 4 · Divisione Euclidea e MCD',
-          prompt: 'Fissato k ∈ ℕ, consideriamo il numero naturale <strong>s = 22k + 33</strong>. Indicare quali affermazioni sono corrette:',
+          title: 'Esercizio 4 · Primi e Divisione (I Appello 08/01/2025)',
+          prompt: 'Sia p ∈ ℕ un numero primo e consideriamo il numero naturale <strong>n = 3p² + 1</strong>. Indicare quali affermazioni sono corrette:',
           options: [
-            { label: 'a)', text: 'Il resto della divisione euclidea s : 22 non è costante ma dipende da k.', isTrue: false, why: 'Falsa: s = 22(k+1) + 11, il resto è sempre 11.' },
-            { label: 'b)', text: 'Il quoziente della divisione euclidea s : 11 è sempre uguale a 2k + 3.', isTrue: true, why: 'Vera: 22k + 33 = 11(2k + 3) + 0.' },
-            { label: 'c)', text: 'Il quoziente della divisione euclidea s : k è sempre uguale a 22 per ogni k ≠ 0.', isTrue: false, why: 'Falsa: vale solo per k ≥ 34 (quando il resto 33 è < k).' },
-            { label: 'd)', text: 'Il quoziente della divisione euclidea s : 22 è uguale a k.', isTrue: false, why: 'Falsa: il quoziente è k + 1.' },
-            { label: 'e)', text: 'Il resto della divisione euclidea s : 22 è sempre uguale a 11.', isTrue: true, why: 'Vera: 33 = 22·1 + 11.' }
+            { label: 'a)', text: 'Il valore di MCD(n, p) dipende da p e non è costante.', isTrue: false, why: 'Falsa: ogni divisore comune di 3p² + 1 e p divide 1, quindi MCD(n, p) = 1 sempre.' },
+            { label: 'b)', text: 'MCD(n, p) = 1 per ogni scelta di p.', isTrue: true, why: 'Vera: MCD(3p² + 1, p) = MCD(1, p) = 1.' },
+            { label: 'c)', text: 'Il quoziente della divisione euclidea n : 3 è uguale a p² per ogni scelta di p.', isTrue: true, why: 'Vera: 0 ≤ 1 < 3, quindi n = 3 · p² + 1 ha quoziente p².' },
+            { label: 'd)', text: 'Esiste un unico p ∈ ℕ primo tale che anche n è un numero primo.', isTrue: true, why: 'Vera: solo p = 2 (n = 13); per ogni primo dispari p > 2, n è pari e > 2.' },
+            { label: 'e)', text: 'Il numero n è primo per almeno due scelte distinte di p.', isTrue: false, why: 'Falsa: p = 2 è l\'unico primo che rende n primo.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Divisione Euclidea (I Appello 08/01/2025)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>m = 37k + 41</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Per ogni k ∈ ℕ, m non è multiplo di 41.', isTrue: false, why: 'Falsa: per k = 0, m = 41 è multiplo di 41 (e anche per k = 41t).' },
+            { label: 'b)', text: 'Per ogni k ∈ ℕ, 37 non è divisore di m.', isTrue: true, why: 'Vera: m = 37(k + 1) + 4, il resto per 37 è sempre 4 ≠ 0.' },
+            { label: 'c)', text: 'Il resto della divisione euclidea m : 37 è uguale a 41 per ogni k ∈ ℕ.', isTrue: false, why: 'Falsa: il resto deve essere strettamente minore di 37.' },
+            { label: 'd)', text: 'Il resto della divisione euclidea m : 37 dipende da k e non è costante.', isTrue: false, why: 'Falsa: è costantemente 4.' },
+            { label: 'e)', text: 'Il resto della divisione euclidea m : 37 è uguale a 4 per ogni k ∈ ℕ.', isTrue: true, why: 'Vera: 41 = 37·1 + 4.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Divisione Euclidea (I Appello 08/01/2025 Var.)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>m = 31k + 37</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Per ogni k ∈ ℕ, m non è multiplo di 31.', isTrue: true, why: 'Vera: m = 31(k + 1) + 6, resto sempre 6 ≠ 0.' },
+            { label: 'b)', text: 'Per ogni k ∈ ℕ, 37 non è divisore di m.', isTrue: false, why: 'Falsa: per k = 0, m = 37.' },
+            { label: 'c)', text: 'Il resto della divisione euclidea m : 31 è uguale a 6 per ogni k ∈ ℕ.', isTrue: true, why: 'Vera: 37 = 31·1 + 6 con 0 ≤ 6 < 31.' },
+            { label: 'd)', text: 'Il resto della divisione euclidea m : 31 dipende da k e non è costante.', isTrue: false, why: 'Falsa: è costantemente 6.' },
+            { label: 'e)', text: 'Il resto della divisione euclidea m : 31 è uguale a 37 per ogni k ∈ ℕ.', isTrue: false, why: 'Falsa: 37 ≥ 31 non può essere resto.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · MCD e Primi (II Appello 22/01/2025)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>m = 39k + 13</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Per ogni k ∈ ℕ, m è un numero primo.', isTrue: false, why: 'Falsa: per k = 1, m = 52 = 13 · 4 è composto.' },
+            { label: 'b)', text: 'Esiste al più un valore di k ∈ ℕ tale che m è un numero primo.', isTrue: true, why: 'Vera: m = 13(3k + 1) è primo solo per k = 0 (m = 13).' },
+            { label: 'c)', text: 'Il resto della divisione euclidea m : k è uguale a 13 per ogni k ∈ ℕ non nullo.', isTrue: false, why: 'Falsa: vale solo per k ≥ 14 (quando 13 < k).' },
+            { label: 'd)', text: 'Il valore di MCD(13, m) non dipende da k ed è costante.', isTrue: true, why: 'Vera: 13 divide sempre m, quindi MCD(13, m) = 13.' },
+            { label: 'e)', text: 'Il valore di MCD(13, m) dipende da k e non è costante.', isTrue: false, why: 'Falsa: vale sempre 13.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Primi e Divisione (III Appello 07/02/2025)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>n = 17k + 19</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Il numero n non è primo per infinite scelte distinte di k.', isTrue: true, why: 'Vera: per ogni k = 19t (t ≥ 1), n = 19(17t + 1) è composto.' },
+            { label: 'b)', text: 'Per ogni k ∈ ℕ, n è un numero primo.', isTrue: false, why: 'Falsa: es. per k = 1, n = 36 è composto.' },
+            { label: 'c)', text: 'L\'insieme {k ∈ ℕ : n non è primo} è un insieme finito.', isTrue: false, why: 'Falsa: è infinito.' },
+            { label: 'd)', text: 'Il quoziente della divisione euclidea n : 17 è uguale a k per ogni k ∈ ℕ.', isTrue: false, why: 'Falsa: n = 17(k + 1) + 2, quindi il quoziente è k + 1.' },
+            { label: 'e)', text: 'Esiste almeno un valore di k ∈ ℕ tale che MCD(n, 19) ≠ 1.', isTrue: true, why: 'Vera: per k = 0 (o k = 19), MCD(n, 19) = 19 ≠ 1.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Divisione Euclidea (Prove Tematiche)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>n = 16k + 24</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Il resto della divisione euclidea n : 16 non è costante ma dipende da k.', isTrue: false, why: 'Falsa: n = 16(k + 1) + 8, il resto è sempre 8.' },
+            { label: 'b)', text: 'Il quoziente della divisione euclidea n : 8 è sempre uguale a 2k + 3.', isTrue: true, why: 'Vera: 16k + 24 = 8(2k + 3) + 0.' },
+            { label: 'c)', text: 'Il resto della divisione euclidea n : k è sempre uguale a 24 per ogni k ≠ 0.', isTrue: false, why: 'Falsa: vale solo per k ≥ 25.' },
+            { label: 'd)', text: 'Il quoziente della divisione euclidea n : 16 è uguale a k.', isTrue: false, why: 'Falsa: il quoziente è k + 1.' },
+            { label: 'e)', text: 'Il resto della divisione euclidea n : 16 è sempre uguale a 8.', isTrue: true, why: 'Vera: 24 = 16·1 + 8.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Divisione Euclidea (Prove Tematiche)',
+          prompt: 'Dato k ∈ ℕ, consideriamo il numero naturale <strong>n = 21k + 16</strong>. Indicare quali affermazioni sono corrette:',
+          options: [
+            { label: 'a)', text: 'Il resto della divisione euclidea n : 7 non è costante ma dipende da k.', isTrue: false, why: 'Falsa: 21k è multiplo di 7 e 16 = 7·2 + 2, resto sempre 2.' },
+            { label: 'b)', text: 'Il resto della divisione euclidea n : 7 è sempre uguale a 2.', isTrue: true, why: 'Vera: n = 7(3k + 2) + 2.' },
+            { label: 'c)', text: 'Il resto della divisione euclidea n : k è sempre uguale a 16 per ogni k ≠ 0.', isTrue: false, why: 'Falsa: solo per k ≥ 17.' },
+            { label: 'd)', text: 'Il quoziente della divisione euclidea n : 21 è sempre uguale a k + 1.', isTrue: false, why: 'Falsa: poiché 16 < 21, il quoziente è k.' },
+            { label: 'e)', text: 'Il quoziente della divisione euclidea n : 21 è sempre uguale a k.', isTrue: true, why: 'Vera: 0 ≤ 16 < 21.' }
+          ]
+        },
+        {
+          title: 'Esercizio 4 · Prodotto di Numeri Dispari',
+          prompt: 'Sia n ∈ ℕ il prodotto di tutti i numeri dispari compresi fra 21 e 99: <strong>n = 21 × 23 × 25 × ... × 97 × 99</strong>. Individuare le affermazioni corrette:',
+          options: [
+            { label: 'a)', text: '11⁴ è un divisore di n, mentre 11⁵ non lo è.', isTrue: true, why: 'Vera: i multipli dispari di 11 fra 21 e 99 sono esattamente 4 (33, 55, 77, 99).' },
+            { label: 'b)', text: '98 è un divisore di n.', isTrue: false, why: 'Falsa: 98 è pari mentre n è dispari.' },
+            { label: 'c)', text: 'Il numero n + 1 è un numero primo.', isTrue: false, why: 'Falsa: n è dispari, quindi n + 1 è pari e > 2, dunque composto.' },
+            { label: 'd)', text: 'Il resto della divisione euclidea n : 79 è diverso da 0.', isTrue: false, why: 'Falsa: 79 è uno dei fattori di n, quindi il resto è 0.' },
+            { label: 'e)', text: '245 è un divisore di n.', isTrue: true, why: 'Vera: 245 = 49 × 5, e sia 49 sia 25 (o 35) compaiono nel prodotto.' }
           ]
         },
         {
@@ -1347,7 +1954,7 @@
             { label: 'a)', text: 'Un triangolo è sempre un poligono convesso.', isTrue: true, why: 'Vera: è sempre l\'intersezione di tre semipiani.' },
             { label: 'b)', text: 'L\'intersezione di due poligoni convessi è sempre un insieme convesso.', isTrue: true, why: 'Vera: se due punti stanno nell\'intersezione, il segmento sta in entrambi i poligoni.' },
             { label: 'c)', text: 'L\'unione di due figure convesse è sempre una figura convessa.', isTrue: false, why: 'Falsa: due figure convesse affiancate o a L creano un\'unione concava.' },
-            { label: 'd)', text: 'Due figure piane con la stessa area hanno sempre lo stesso perimetro.', isTrue: false, why: 'Falsa: es. i pezzi del tangram.' },
+            { label: 'd)', text: 'Due figure piane con la stessa area hanno sempre lo stesso perimetro.', isTrue: false, why: 'Falsa: es. un rettangolo 1×4 (area 4, perimetro 10) e un quadrato 2×2 (area 4, perimetro 8).' },
             { label: 'e)', text: 'In un rettangolo di area 42 m² diviso in quadretti unitari 7 × 6, ogni quadretto ha lato 1 m.', isTrue: true, why: 'Vera: 7 · 6 = 42 quadretti da 1 m² ciascuno.' }
           ]
         },
@@ -1360,6 +1967,86 @@
             { label: 'c)', text: 'Le mediane di un triangolo possono intersecarsi in un punto esterno al triangolo stesso.', isTrue: false, why: 'Falsa: il baricentro è sempre interno al triangolo.' },
             { label: 'd)', text: 'Gli assi di un triangolo si intersecano sempre in un punto interno al triangolo stesso.', isTrue: false, why: 'Falsa: nel triangolo ottusangolo il circocentro è esterno.' },
             { label: 'e)', text: 'Il segmento che unisce due punti qualsiasi di un trapezio convesso è interamente contenuto nel trapezio.', isTrue: true, why: 'Vera: è la definizione stessa di figura convessa.' }
+          ]
+        },
+        {
+          title: 'Esercizio 5 · Griglia Rettangolo R (35 m²)',
+          prompt: 'Nel rettangolo <strong>R</strong> di area <strong>35 m²</strong> (griglia 7×5, quadretto unitario 1 m²) sono rappresentate le figure piane <strong>F</strong> e <strong>G</strong>. Indicare quali affermazioni sono corrette:',
+          gridConfig: {
+            title: 'Rettangolo R (35 m²) con figure F e G',
+            cols: 7,
+            rows: 5,
+            polygons: [
+              { points: [[1,1],[5,1],[5,3],[1,3]], fill: 'rgba(28,176,246,0.25)', stroke: '#1cb0f6', label: 'F' },
+              { points: [[3,2],[6,2],[6,5]], fill: 'rgba(255,150,0,0.28)', stroke: '#ff9600', label: 'G' }
+            ]
+          },
+          options: [
+            { label: 'a)', text: 'Il perimetro di F è 14 m.', isTrue: false, why: 'Falsa: F è un rettangolo 4×2, quindi il perimetro è 2(4+2) = 12 m.' },
+            { label: 'b)', text: 'La differenza insiemistica R \\ (F ∩ G) è un insieme convesso.', isTrue: false, why: 'Falsa: togliendo un pezzo interno al rettangolo si crea un "buco" (insieme non convesso).' },
+            { label: 'c)', text: 'L\'area di G è uguale a 4,5 m².', isTrue: true, why: 'Vera: G è un triangolo rettangolo con base 3 m e altezza 3 m, Area = (3×3)/2 = 4,5 m².' },
+            { label: 'd)', text: 'F ∪ G è un insieme convesso.', isTrue: false, why: 'Falsa: l\'unione presenta angoli rientranti.' },
+            { label: 'e)', text: 'L\'area della differenza insiemistica R \\ F è uguale a 27 m².', isTrue: true, why: 'Vera: Area(F) = 4×2 = 8 m², quindi Area(R \\ F) = 35 − 8 = 27 m².' }
+          ]
+        },
+        {
+          title: 'Esercizio 5 · Griglia Rettangolo (42 m²)',
+          prompt: 'Nel rettangolo <strong>R</strong> di area <strong>42 m²</strong> (griglia 7×6, quadretto unitario 1 m²) sono disegnate le figure piane <strong>X</strong> e <strong>Y</strong>. Indicare quali affermazioni sono corrette:',
+          gridConfig: {
+            title: 'Rettangolo R (42 m²) con figure X e Y',
+            cols: 7,
+            rows: 6,
+            polygons: [
+              { points: [[1,1],[5,1],[1,5]], fill: 'rgba(28,176,246,0.25)', stroke: '#1cb0f6', label: 'X' },
+              { points: [[3,2],[6,2],[6,4],[3,4]], fill: 'rgba(255,150,0,0.28)', stroke: '#ff9600', label: 'Y' }
+            ]
+          },
+          options: [
+            { label: 'a)', text: 'L\'area di X è maggiore di quella di Y.', isTrue: true, why: 'Vera: Area(X) = (4×4)/2 = 8 m², Area(Y) = 3×2 = 6 m².' },
+            { label: 'b)', text: 'L\'area di Y è maggiore di quella di X.', isTrue: false, why: 'Falsa: 6 m² < 8 m².' },
+            { label: 'c)', text: 'L\'insieme X ∪ Y è un insieme convesso.', isTrue: false, why: 'Falsa: presenta rientranze tra il triangolo e il rettangolo.' },
+            { label: 'd)', text: 'Sia X sia Y sono figure convesse.', isTrue: true, why: 'Vera: X è un triangolo e Y è un rettangolo, entrambi convessi.' },
+            { label: 'e)', text: 'L\'area di R \\ Y misura 36 m².', isTrue: true, why: 'Vera: 42 − 6 = 36 m².' }
+          ]
+        },
+        {
+          title: 'Esercizio 5 · Griglia Quadrato Q (64 m²)',
+          prompt: 'Nel quadrato <strong>Q</strong> di area <strong>64 m²</strong> (griglia 8×8, lato 8 m) sono rappresentate le figure <strong>F₁</strong> e <strong>F₂</strong>. Indicare quali affermazioni sono corrette:',
+          gridConfig: {
+            title: 'Quadrato Q (64 m²) con figure F₁ e F₂',
+            cols: 8,
+            rows: 8,
+            polygons: [
+              { points: [[1,3],[6,3],[6,7],[1,7]], fill: 'rgba(28,176,246,0.25)', stroke: '#1cb0f6', label: 'F₁' },
+              { points: [[2,1],[7,1],[2,6]], fill: 'rgba(255,150,0,0.28)', stroke: '#ff9600', label: 'F₂' }
+            ]
+          },
+          options: [
+            { label: 'a)', text: 'L\'area della figura geometrica F₁ misura almeno 19 m².', isTrue: true, why: 'Vera: F₁ è un rettangolo 5×4, quindi Area(F₁) = 20 m² ≥ 19 m².' },
+            { label: 'b)', text: 'Il perimetro di F₁ misura 16 m.', isTrue: false, why: 'Falsa: 2(5 + 4) = 18 m.' },
+            { label: 'c)', text: 'L\'area della figura F₁ ∩ F₂ misura al più 12 m².', isTrue: true, why: 'Vera: F₁ ∩ F₂ è un triangolo rettangolo di cateti 3 e 3 (Area = 4,5 m² ≤ 12 m²).' },
+            { label: 'd)', text: 'La figura geometrica F₁ è convessa.', isTrue: true, why: 'Vera: F₁ è un rettangolo.' },
+            { label: 'e)', text: 'L\'area del triangolo F₂ misura 15 m².', isTrue: false, why: 'Falsa: base 5, altezza 5 ⇒ Area(F₂) = 25/2 = 12,5 m².' }
+          ]
+        },
+        {
+          title: 'Esercizio 5 · Griglia Quadrato Q (36 m²)',
+          prompt: 'Nel quadrato <strong>Q</strong> di area <strong>36 m²</strong> (griglia 6×6, lato 6 m) sono disegnate <strong>F₁</strong> e <strong>F₂</strong>. Indicare quali affermazioni sono corrette:',
+          gridConfig: {
+            title: 'Quadrato Q (36 m²) con figure F₁ e F₂',
+            cols: 6,
+            rows: 6,
+            polygons: [
+              { points: [[1,2],[5,2],[5,5],[1,5]], fill: 'rgba(28,176,246,0.25)', stroke: '#1cb0f6', label: 'F₁' },
+              { points: [[1,1],[5,1],[1,4]], fill: 'rgba(255,150,0,0.28)', stroke: '#ff9600', label: 'F₂' }
+            ]
+          },
+          options: [
+            { label: 'a)', text: 'L\'area di F₁ è il doppio dell\'area di F₂.', isTrue: true, why: 'Vera: Area(F₁) = 4×3 = 12 m², Area(F₂) = (4×3)/2 = 6 m².' },
+            { label: 'b)', text: 'Il perimetro di F₁ è 12 m.', isTrue: false, why: 'Falsa: 2(4 + 3) = 14 m.' },
+            { label: 'c)', text: 'L\'intersezione F₁ ∩ F₂ è non vuota.', isTrue: true, why: 'Vera: le due figure si sovrappongono nella fascia centrale.' },
+            { label: 'd)', text: 'La figura F₁ è convessa.', isTrue: true, why: 'Vera: è un rettangolo.' },
+            { label: 'e)', text: 'L\'area di F₂ è maggiore dell\'area di F₁.', isTrue: false, why: 'Falsa: 6 m² < 12 m².' }
           ]
         }
       ],
@@ -1385,6 +2072,39 @@
             { label: 'd)', text: 'Nessuna piramide può avere un numero dispari di spigoli.', isTrue: true, why: 'Vera: una piramide ha sempre 2n spigoli (numero pari).' },
             { label: 'e)', text: 'Nello spazio due rette che non hanno punti in comune sono sempre parallele.', isTrue: false, why: 'Falsa: possono essere sghembe.' }
           ]
+        },
+        {
+          title: 'Esercizio 6 · Rombi, Piramidi e Rette nello Spazio',
+          prompt: 'Indicare quali delle seguenti affermazioni di geometria euclidea sono corrette:',
+          options: [
+            { label: 'a)', text: 'Qualche rombo è un rettangolo.', isTrue: true, why: 'Vera: il quadrato è sia rombo sia rettangolo.' },
+            { label: 'b)', text: 'Nessuna piramide può avere 95 vertici, 188 spigoli e 95 facce.', isTrue: false, why: 'Falsa: una piramide a base 94-gonale ha V = 95, S = 188 e F = 95.' },
+            { label: 'c)', text: 'La relazione di perpendicolarità fra piani nello spazio è transitiva.', isTrue: false, why: 'Falsa: due piani paralleli possono essere entrambi perpendicolari a un terzo piano.' },
+            { label: 'd)', text: 'Tutti i rombi sono parallelogrammi.', isTrue: true, why: 'Vera: ogni rombo ha i lati opposti paralleli.' },
+            { label: 'e)', text: 'Nello spazio euclideo, esistono coppie di rette prive di punti in comune, ma che non sono parallele.', isTrue: true, why: 'Vera: sono le rette sghembe.' }
+          ]
+        },
+        {
+          title: 'Esercizio 6 · Eulero, Bisettrici e Sghembe',
+          prompt: 'Indicare quali delle seguenti affermazioni di geometria euclidea sono corrette:',
+          options: [
+            { label: 'a)', text: 'Qualche rettangolo è un rombo.', isTrue: true, why: 'Vera: il quadrato.' },
+            { label: 'b)', text: 'Nessun poliedro convesso può avere 98 vertici, 200 spigoli e 100 facce.', isTrue: true, why: 'Vera: 98 − 200 + 100 = −2 ≠ 2 (viola la formula di Eulero).' },
+            { label: 'c)', text: 'La relazione di incidenza fra rette nel piano è transitiva.', isTrue: false, why: 'Falsa: se r incide s e s incide t, r e t possono essere parallele.' },
+            { label: 'd)', text: 'Le bisettrici di un triangolo possono intersecarsi in un punto esterno al triangolo stesso.', isTrue: false, why: 'Falsa: l\'incentro è sempre interno al triangolo.' },
+            { label: 'e)', text: 'Se r, t sono sghembe e s, t sono sghembe, allora anche r, s sono sghembe.', isTrue: false, why: 'Falsa: r e s possono essere parallele o incidenti.' }
+          ]
+        },
+        {
+          title: 'Esercizio 6 · Prismi, Poliedri Regolari e Quadrilateri',
+          prompt: 'Indicare quali delle seguenti affermazioni di geometria euclidea sono corrette:',
+          options: [
+            { label: 'a)', text: 'Qualche rettangolo è un rombo.', isTrue: true, why: 'Vera: il quadrato.' },
+            { label: 'b)', text: 'Nessun prisma può avere 146 vertici, 219 spigoli e 75 facce.', isTrue: false, why: 'Falsa: un prisma con base di 73 lati ha V = 146, S = 219, F = 75.' },
+            { label: 'c)', text: 'Esistono dei poliedri regolari con facce esagonali.', isTrue: false, why: 'Falsa: i solidi platonici hanno solo facce triangolari, quadrate o pentagonali.' },
+            { label: 'd)', text: 'Tutti i rettangoli equilateri sono equiangoli.', isTrue: true, why: 'Vera: un rettangolo equilatero è un quadrato (4 angoli retti).' },
+            { label: 'e)', text: 'Nello spazio euclideo, se due rette non hanno punti in comune, allora sono parallele.', isTrue: false, why: 'Falsa: possono essere sghembe.' }
+          ]
         }
       ]
     };
@@ -1399,15 +2119,245 @@
     ];
 
     // =========================================================================
+    // 2B. MANUALE DI STUDIO COMPLETO (TRATTO DAGLI APPUNTI DEL CORSO)
+    // =========================================================================
+    const STUDY_CHAPTERS = [
+      {
+        id: 'ch1',
+        title: 'Logica, Deduzioni e Quantificatori',
+        shortTitle: '1. Logica',
+        icon: '🧠',
+        color: '#1cb0f6',
+        unitLink: 'u2',
+        subtitle: 'Enunciati, connettivi, tavole di verità, deduzioni e quantificatori',
+        sections: [
+          {
+            tag: 'Definizioni base',
+            icon: '💬',
+            title: 'Enunciati chiusi, atomici e connettivi',
+            body: 'In matematica si usa un linguaggio <strong>univoco</strong>: un <strong>enunciato</strong> è una frase di cui si può stabilire senza ambiguità se è <strong>Vera (V)</strong> o <strong>Falsa (F)</strong> (es. <em>3 &gt; 1</em> è V, <em>2 &gt; 3</em> è F).<br>• Un enunciato è <strong>atomico</strong> se non contiene altri sotto-enunciati (es. <em>"Roma è in Italia"</em>).<br>• <strong>Congiunzione (∧, "e"):</strong> <em>A ∧ B</em> è V solo se entrambe sono V.<br>• <strong>Disgiunzione inclusiva (∨, "vel", "o"):</strong> <em>A ∨ B</em> è V se almeno una è V (è quella usata in matematica!).<br>• <strong>Disgiunzione esclusiva ("aut"):</strong> vera solo se una è V e l\'altra F; equivale a <strong>(A ∨ B) ∧ ¬(A ∧ B)</strong>.<br>• <strong>Negazione (¬, "non"):</strong> inverte il valore di verità. La doppia negazione <strong>¬(¬A)</strong> equivale ad <strong>A</strong>.'
+          },
+          {
+            tag: 'Implicazione e Equivalenze',
+            icon: '➡️',
+            title: 'Implicazione (⇒), Contronominale, Bicondizionale (⇔) e De Morgan',
+            body: '• <strong>Implicazione (P ⇒ Q):</strong> <em>"Se piove, allora prendo l\'ombrello"</em>. Equivale a <strong>¬(P ∧ ¬Q)</strong> e a <strong>(¬P) ∨ Q</strong>. È <strong>FALSA solo quando P = V e Q = F</strong>. Se la premessa P è F, l\'implicazione è sempre V!<br>• <strong>Contronominale:</strong> <em>P ⇒ Q</em> è logicamente equivalente a <strong>¬Q ⇒ ¬P</strong> (si scambia l\'ordine e si negano entrambi). Attenzione: NON equivale all\'inversa <em>Q ⇒ P</em> né a <em>¬P ⇒ ¬Q</em>!<br>• <strong>Bicondizionale (P ⇔ Q, "se e solo se"):</strong> equivale a <em>(P ⇒ Q) ∧ (Q ⇒ P)</em>; è V quando P e Q hanno lo stesso valore di verità.<br>• <strong>Tautologia:</strong> sempre V (es. <em>P ∨ ¬P</em>). <strong>Contraddizione:</strong> sempre F (es. <em>P ∧ ¬P</em>).<br>• <strong>Leggi di De Morgan:</strong> <strong>¬(P ∨ Q) ≡ (¬P) ∧ (¬Q)</strong> e <strong>¬(P ∧ Q) ≡ (¬P) ∨ (¬Q)</strong>.'
+          },
+          {
+            tag: 'Ragionamenti (Appunti + Peirce)',
+            icon: '⚖️',
+            title: 'Deduzioni valide, fallacie e classificazione di Peirce',
+            body: 'Una <strong>deduzione</strong> è corretta se, ogni volta che tutte le premesse sono V, anche la conclusione è V.<br>• <strong>Modus Ponens (VALIDA):</strong> <em>A ⇒ B</em> e <em>A</em> ⊢ <strong>B</strong> (<em>"Se parto tardi perdo il treno; parto tardi ⇒ perdo il treno"</em>).<br>• <strong>Modus Tollens (VALIDA):</strong> <em>A ⇒ B</em> e <em>¬B</em> ⊢ <strong>¬A</strong> (<em>"Se torni presto ti sento; non ti ho sentito ⇒ non sei tornato presto"</em>).<br>• <strong>Sillogismo disgiuntivo (VALIDA):</strong> <em>A ∨ B</em> e <em>¬B</em> ⊢ <strong>A</strong>.<br>• <strong>Fallacie (NON VALIDE):</strong> da <em>A ⇒ B</em> e <em>B</em> NON segue <em>A</em>; da <em>A ⇒ B</em> e <em>¬A</em> NON segue <em>¬B</em>!<br>• <strong>Peirce:</strong> <strong>Deduzione</strong> (premesse + regole → risultato certo), <strong>Induzione</strong> (casi particolari → regola generale non certa), <strong>Abduzione</strong> (regola + risultato → ricostruzione probabile delle premesse).'
+          },
+          {
+            tag: 'Enunciati aperti e Quantificatori',
+            icon: '∀',
+            title: 'Quantificatori (∀, ∃, ∃!) e loro negazioni',
+            body: 'Un <strong>enunciato aperto</strong> contiene variabili (es. <em>A(x): "x è un numero primo"</em>) e si chiude sostituendo un valore (<em>A(5) = V</em>) oppure con un <strong>quantificatore</strong>:<br>• <strong>∀</strong> ("per ogni / tutti"), <strong>∃</strong> ("esiste almeno uno"), <strong>∃!</strong> ("esiste un unico", es. unico intero tra 1 e 3 è 2).<br>• <strong>Negazione dei quantificatori:</strong><br>&nbsp;&nbsp;– Negazione di <em>∀x P(x)</em> ("Tutti sono juventini") è <strong>∃x ¬P(x)</strong> ("Esiste almeno uno che non è juventino").<br>&nbsp;&nbsp;– Negazione di <em>∃x P(x)</em> ("Esiste almeno uno nato a Pistoia") è <strong>∀x ¬P(x)</strong> ("Nessuno è nato a Pistoia").'
+          }
+        ]
+      },
+      {
+        id: 'ch2',
+        title: 'Insiemi, Equipotenza e Funzioni',
+        shortTitle: '2. Insiemi & Funzioni',
+        icon: '📈',
+        color: '#ce82ff',
+        unitLink: 'u3',
+        subtitle: 'Operazioni tra insiemi, partizioni, funzioni e cardinalità degli infiniti',
+        sections: [
+          {
+            tag: 'Teoria degli insiemi',
+            icon: '⭕',
+            title: 'Rappresentazioni, insieme vuoto e sottoinsiemi',
+            body: 'Un insieme si rappresenta per <strong>elencazione</strong> <em>{1, 2, 3, 4}</em> (ordine irrilevante), con <strong>diagramma di Eulero-Venn</strong> o tramite <strong>proprietà caratteristica</strong> <em>{x ∈ ℕ | x è pari}</em>.<br>• <strong>Insieme vuoto ∅:</strong> non ha alcun elemento ed è sottoinsieme di ogni insieme (<em>∅ ⊆ A</em>). <strong>Attenzione:</strong> <strong>∅ ≠ {0}</strong> (perché {0} contiene un elemento, lo zero!).<br>• <strong>Appartenenza (∈ / ∉)</strong> lega elemento e insieme; <strong>inclusione (⊆ / ⊂)</strong> lega due insiemi.<br>• <strong>Operazioni:</strong> Intersezione <strong>A ∩ B</strong> (elementi comuni; se ∅ sono <em>disgiunti</em>), Unione <strong>A ∪ B</strong> (almeno uno dei due), Differenza <strong>A \\ B</strong> (in A ma non in B), Complementare <em>S \\ B</em>.'
+          },
+          {
+            tag: 'Prodotto cartesiano e Partizioni',
+            icon: '🧩',
+            title: 'Coppie ordinate, partizioni e insieme quoziente',
+            body: '• <strong>Prodotto cartesiano A × B:</strong> insieme di tutte le <strong>coppie ordinate</strong> <em>(a, b)</em> con <em>a ∈ A, b ∈ B</em>. Poiché l\'ordine conta, <em>(1, 2) ≠ (2, 1)</em> e in generale <strong>A × B ≠ B × A</strong>.<br>• <strong>Partizione di A:</strong> suddivisione di A in sottoinsiemi non vuoti (<em>classi</em>) tali che: (1) la loro unione copre tutto A; (2) sono a due a due disgiunti (es. Pari <em>P</em> e Dispari <em>D</em> formano una partizione di ℕ).<br>• <strong>Insieme quoziente:</strong> il nuovo insieme che ha come elementi le classi della partizione.'
+          },
+          {
+            tag: 'Funzioni',
+            icon: '🎯',
+            title: 'Definizione, Immagine, Iniettiva, Suriettiva, Biunivoca',
+            body: 'Una <strong>funzione</strong> <em>f: A → B</em> associa a <strong>ogni</strong> elemento di A <strong>uno e un solo</strong> elemento di B (da ogni punto di A parte esattamente una freccia). L\'insieme dei valori raggiunti è l\'<strong>immagine Im(f) = f(A) ⊆ B</strong>.<br>• <strong>Iniettiva:</strong> <em>a₁ ≠ a₂ ⇒ f(a₁) ≠ f(a₂)</em>, ovvero per contronominale <strong>f(a₁) = f(a₂) ⇒ a₁ = a₂</strong> (es. su ℕ: <em>2n</em>, <em>2n+1</em>, <em>n²</em> sono iniettive).<br>• <strong>Suriettiva:</strong> <em>∀b ∈ B ∃a ∈ A : f(a) = b</em>, ossia <strong>Im(f) = B</strong>.<br>• <strong>Biunivoca (biettiva):</strong> sia iniettiva sia suriettiva (<em>∀b ∈ B ∃!a ∈ A : f(a) = b</em>).'
+          },
+          {
+            tag: 'Infiniti e Cardinalità',
+            icon: '♾️',
+            title: 'Equipotenza, insiemi finiti, infiniti e numerabili',
+            body: 'Due insiemi sono <strong>equipotenti</strong> (stessa cardinalità) se esiste una funzione biunivoca tra loro.<br>• Un insieme è <strong>finito</strong> se è equipotente a <em>Iₙ = {1, 2, ..., n}</em>. Un insieme finito non può mai essere equipotente a un suo sottoinsieme proprio.<br>• Un insieme è <strong>infinito</strong> se può essere messo in corrispondenza biunivoca con un suo <strong>sottoinsieme proprio</strong> (es. ℕ ↔ Pari via <em>n ↦ 2n</em>; ℕ ↔ Dispari via <em>n ↦ 2n+1</em>; ℕ ↔ Multipli di 10).<br>• <strong>Numerabili (equipotenti a ℕ):</strong> ℕ, ℤ (pari ai positivi, dispari ai negativi), ℚ (frazioni disposte in griglia) e l\'insieme dei numeri primi.<br>• <strong>Non numerabile:</strong> <strong>ℝ</strong> (numeri reali) ha un infinito strettamente più grande e non può essere messo in corrispondenza biunivoca con ℕ.'
+          }
+        ]
+      },
+      {
+        id: 'ch3',
+        title: 'Relazioni in un Insieme',
+        shortTitle: '3. Relazioni',
+        icon: '🔗',
+        color: '#58cc02',
+        unitLink: 'u1',
+        subtitle: 'Proprietà, esempi con parità e rette, equivalenza e ordine',
+        sections: [
+          {
+            tag: 'Definizione',
+            icon: '🔗',
+            title: 'Relazioni binarie e relazioni interne',
+            body: 'Una <strong>relazione binaria</strong> R tra A e B è un qualunque sottoinsieme del prodotto cartesiano: <strong>R ⊆ A × B</strong> (molto più libera di una funzione!). Quando A = B si dice <strong>relazione interna</strong> ad A (<em>R ⊆ A × A</em>) e si scrive <em>a R b</em> se <em>(a, b) ∈ R</em>.'
+          },
+          {
+            tag: 'Le 4 proprietà con esempi',
+            icon: '⚖️',
+            title: 'Riflessiva, Simmetrica, Transitiva, Antisimmetrica',
+            body: '• <strong>Riflessiva (∀a, a R a):</strong> sì per <em>a = b</em>, <em>a ≤ b</em>, <em>a + b pari</em> (perché <em>a + a = 2a</em>). NO per <em>a &lt; b</em> e NO per <em>a·b pari</em> (perché 1·1 = 1 è dispari).<br>• <strong>Simmetrica (a R b ⇒ b R a):</strong> sì per <em>a + b pari</em>, <em>a·b pari</em>, rette parallele (r ∥ s), rette perpendicolari (r ⊥ s). NO per <em>a ≤ b</em> e <em>a &lt; b</em>.<br>• <strong>Transitiva (a R b ∧ b R c ⇒ a R c):</strong> sì per <em>a = b</em>, <em>a ≤ b</em>, rette parallele (r ∥ s ∧ s ∥ t ⇒ r ∥ t). NO per <em>a·b pari</em> (1 R 2 e 2 R 3 ma non 1 R 3) e NO per rette perpendicolari (r ⊥ s ∧ s ⊥ t ⇒ r ∥ t!).<br>• <strong>Antisimmetrica (a R b ∧ b R a ⇒ a = b):</strong> sì per <em>a ≤ b</em> e <em>a = b</em>.'
+          },
+          {
+            tag: 'Classificazioni',
+            icon: '🗂️',
+            title: 'Relazioni di equivalenza e relazioni d\'ordine',
+            body: '• <strong>Relazione di equivalenza</strong> = Riflessiva + <strong>Simmetrica</strong> + Transitiva.<br>&nbsp;&nbsp;<em>Esempio classico:</em> <em>a R b ⇔ a e b hanno lo stesso resto divisi per 3</em>. Genera la partizione di ℕ in 3 classi: <strong>[0] = {0, 3, 6...}</strong>, <strong>[1] = {1, 4, 7...}</strong>, <strong>[2] = {2, 5, 8...}</strong>.<br>• <strong>Relazione d\'ordine</strong> = Riflessiva + <strong>Antisimmetrica</strong> + Transitiva (es. <em>x ≤ y</em> in ℕ).<br>• <strong>Nota d\'esame:</strong> l\'uguaglianza <em>a = b</em> soddisfa tutte e 4 le proprietà: è <strong>sia di equivalenza sia d\'ordine</strong>!'
+          }
+        ]
+      },
+      {
+        id: 'ch4',
+        title: 'Numeri Naturali ℕ, Peano e Operazioni',
+        shortTitle: '4. Naturali ℕ',
+        icon: '🔢',
+        color: '#f59e0b',
+        unitLink: 'u4',
+        subtitle: 'Significati del numero, Assiomi di Peano, algoritmi e potenze',
+        sections: [
+          {
+            tag: 'Didattica e Significati',
+            icon: '🌱',
+            title: 'I 6 significati del numero naturale ℕ = {0, 1, 2, 3, ...}',
+            body: '• <strong>Cardinale:</strong> quantità ("tanti-quanti", corrispondenza biunivoca).<br>• <strong>Ordinale:</strong> posizione in una successione ordinata (1°, 2°, 3° piano).<br>• <strong>Ricorsivo:</strong> ogni numero è il successivo del precedente (+1), alla base di Peano.<br>• <strong>Etichetta:</strong> codice identificativo senza valore quantitativo (autobus 44).<br>• <strong>Misura:</strong> peso, altezza, lunghezza.<br>• <strong>Valore:</strong> scambio con valutazione soggettiva (es. 3 caramelle per 1 cioccolatino).'
+          },
+          {
+            tag: 'Fondamenti',
+            icon: '🏛️',
+            title: 'I 5 Assiomi di Peano',
+            body: 'Costruiscono ℕ usando solo due nozioni: <em>primo elemento (0)</em> e <em>successore S(n) = n + 1</em>:<br>1. <strong>0 ∈ ℕ</strong>.<br>2. Ogni numero naturale <em>n</em> ha un unico successore <strong>S(n) ∈ ℕ</strong>.<br>3. <strong>0 non è successore</strong> di alcun numero naturale (<em>∀n, S(n) ≠ 0</em>).<br>4. Numeri distinti hanno successori distinti (<em>S</em> è <strong>iniettiva</strong>).<br>5. <strong>Principio di induzione:</strong> se un sottoinsieme <em>A ⊆ ℕ</em> contiene 0 e, ogni volta che contiene <em>n</em>, contiene anche <em>S(n)</em>, allora <strong>A = ℕ</strong>.'
+          },
+          {
+            tag: 'Operazioni e Algoritmi',
+            icon: '🧮',
+            title: 'Addizione, Sottrazione, Moltiplicazione e Potenze',
+            body: '• <strong>Addizione:</strong> associativa, commutativa, dissociativa, elemento neutro <strong>0</strong>. Definisce l\'ordine: <em>m ≥ n ⇔ ∃h ∈ ℕ : m = n + h</em>.<br>• <strong>Sottrazione in ℕ:</strong> definita solo se <em>m ≥ n</em> (complemento additivo); gode della <strong>proprietà invariantiva</strong> <em>m − n = (m ± k) − (n ± k)</em>. In colonna il prestito sfrutta il sistema decimale posizionale (<em>1 h = 10 da</em>, <em>1 da = 10 u</em>).<br>• <strong>Moltiplicazione:</strong> associativa, commutativa, distributiva rispetto alla somma, elemento neutro <strong>1</strong>, elemento assorbente <strong>0</strong>. Modello ad area utile anche per le frazioni (es. <em>1/3 × 1/2 = 1/6</em>) e <strong>moltiplicazione a gelosia</strong>.<br>• <strong>Potenze:</strong> per <em>m ≠ 0</em> vale <strong>m⁰ = 1</strong>; per <em>n &gt; 0</em> vale <em>0ⁿ = 0</em>; <strong>0⁰ è VIETATO</strong> (non ha significato).'
+          }
+        ]
+      },
+      {
+        id: 'ch5',
+        title: 'Divisione Euclidea, Primi, MCD e mcm',
+        shortTitle: '5. Divisione & Primi',
+        icon: '🔍',
+        color: '#ff9600',
+        unitLink: 'u4',
+        subtitle: 'Teorema di divisione, criteri, Euclide, fattorizzazione, MCD e mcm',
+        sections: [
+          {
+            tag: 'Divisione Euclidea',
+            icon: '➗',
+            title: 'Ripartizione, Continenza, Teorema e Casi Limite',
+            body: '• <strong>Significati reali:</strong> <em>Ripartizione</em> (14 mele a 4 persone → quante a testa?) e <em>Continenza</em> (sacchetti da 4 mele → quanti sacchetti?).<br>• <strong>Teorema:</strong> dati <em>a, b ∈ ℕ</em> con <strong>b ≠ 0</strong>, esistono e sono <strong>unici</strong> <em>q, r ∈ ℕ</em> tali che <strong>a = b·q + r</strong> con <strong>0 ≤ r &lt; b</strong>.<br>• <strong>Casi particolari fondamentali:</strong><br>&nbsp;&nbsp;– Se <em>a &lt; b</em> (es. <strong>2 : 21</strong>): <strong>q = 0, r = 2</strong>.<br>&nbsp;&nbsp;– <strong>0 : b</strong> (con b ≠ 0): q = 0, r = 0.<br>&nbsp;&nbsp;– <strong>a : 0</strong> (con a ≠ 0): impossibile; <strong>0 : 0</strong>: indeterminata.<br>• <strong>Algoritmi in colonna:</strong> <em>Algoritmo a danda</em> (lunga con sottrazioni esplicite / breve) e <em>Algoritmo canadese</em> (svuotamento per multipli di potenze di 10).'
+          },
+          {
+            tag: 'Criteri di divisibilità',
+            icon: '✅',
+            title: 'Divisibilità per 2, 5 e 3 (con idea dimostrativa)',
+            body: 'Scrivendo un numero in forma decimale posizionale:<br>• <strong>Per 2 e per 5:</strong> <em>a = 10q + r = (2·5)q + r</em>. Poiché <em>10q</em> è sempre divisibile sia per 2 sia per 5, tutto dipende dall\'<strong>ultima cifra r</strong> (pari per 2; 0 oppure 5 per 5).<br>• <strong>Per 3:</strong> <em>α·100 + β·10 + γ = α(99+1) + β(9+1) + γ = 9(11α + β) + (α + β + γ)</em>. Poiché 9 è multiplo di 3, il numero è divisibile per 3 se e solo se lo è la <strong>somma delle sue cifre</strong>.'
+          },
+          {
+            tag: 'Numeri Primi e Teoremi',
+            icon: '💎',
+            title: 'Eratostene, Euclide, Teorema Fondamentale e √2',
+            body: '• Un numero <em>p ≥ 2</em> è <strong>primo</strong> se ha solo due divisori: 1 e sé stesso. <strong>1 non è primo</strong>! Tutti i primi sono dispari eccetto <strong>2</strong>.<br>• <strong>Crivello di Eratostene:</strong> trova i primi fino a un limite cancellando i multipli.<br>• <strong>Teorema di Euclide (infiniti primi):</strong> per assurdo, se fossero finiti <em>p₁, ..., pₙ</em>, il numero <em>a = (p₁·p₂·...·pₙ) + 1</em> lascerebbe resto 1 diviso per ognuno di essi ⇒ deve esistere un altro primo!<br>• <strong>Teorema Fondamentale dell\'Aritmetica:</strong> ogni naturale <em>≥ 2</em> ha una scomposizione in fattori primi <strong>unica</strong> (a meno dell\'ordine).<br>• <strong>Conseguenza (√2 irrazionale):</strong> in <em>a²</em> ogni fattore primo ha esponente <strong>pari</strong>; quindi <em>a² = 2b²</em> è impossibile (il fattore 2 avrebbe esponente pari a sinistra e dispari a destra) ⇒ <strong>√2 ∉ ℚ</strong>!'
+          },
+          {
+            tag: 'MCD e mcm',
+            icon: '⚙️',
+            title: 'Algoritmi per MCD, mcm e relazione fondamentale',
+            body: '• <strong>MCD(a, b):</strong> il più grande dei divisori comuni (tutti i divisori comuni dividono l\'MCD).<br>&nbsp;&nbsp;– <em>Con fattori primi:</em> fattori comuni con <strong>minimo esponente</strong>.<br>&nbsp;&nbsp;– <em>Sottrazioni successive:</em> <strong>MCD(a, b) = MCD(a − b, b)</strong>.<br>&nbsp;&nbsp;– <em>Algoritmo Euclideo:</em> <strong>MCD(a, b) = MCD(b, r)</strong> fino a resto 0; l\'ultimo resto non nullo è l\'MCD.<br>&nbsp;&nbsp;– <em>Casi speciali:</em> <em>MCD(0, b) = b</em>; <em>MCD(0, 0)</em> non esiste; con <em>p</em> primo: <em>MCD(a, p) ∈ {1, p}</em> e <em>MCD(a, p²) ∈ {1, p, p²}</em>.<br>• <strong>mcm(a, b):</strong> il più piccolo multiplo comune <strong>diverso da 0</strong> (fattori comuni e non comuni con <strong>massimo esponente</strong>).<br>• <strong>Formula fondamentale (a, b ≠ 0):</strong> <strong>a × b = MCD(a, b) × mcm(a, b)</strong> (e l\'MCD è sempre divisore dell\'mcm).'
+          }
+        ]
+      },
+      {
+        id: 'ch6',
+        title: 'I Numeri Interi ℤ',
+        shortTitle: '6. Interi ℤ',
+        icon: '➖',
+        color: '#ef4444',
+        unitLink: 'u3',
+        subtitle: 'Ampliamento di ℕ, ordine, somma dell\'opposto e regola dei segni',
+        sections: [
+          {
+            tag: 'Costruzione e Ordine',
+            icon: '📏',
+            title: 'Dalla linea dei numeri all\'insieme ℤ',
+            body: '<strong>ℤ = {..., −3, −2, −1, 0, 1, 2, 3, ...}</strong> amplia ℕ (<em>ℕ ⊂ ℤ</em>) per rendere sempre possibile la sottrazione (es. <em>2 − 3 = −1</em>), conservando il maggior numero di proprietà.<br>• <strong>Ordine in ℤ:</strong> segue l\'orientamento della retta. Tra due negativi è minore quello con valore assoluto maggiore (es. <strong>−3 &lt; −2</strong> perché |−3| &gt; |−2|).<br>• <strong>Segni utili per gli esercizi:</strong> per ogni <em>x ∈ ℤ</em>, <strong>x² ≥ 0</strong> sempre, mentre <strong>−|x| ≤ 0</strong> sempre.'
+          },
+          {
+            tag: 'Operazioni in ℤ',
+            icon: '✖️',
+            title: 'Sottrazione come opposto e dimostrazione della regola dei segni',
+            body: '• In ℤ la sottrazione diventa <strong>somma dell\'opposto</strong>: <strong>a − b = a + (−b)</strong> (es. <em>2 − 3 = 2 + (−3)</em>).<br>• <strong>Perché (+1)·(−1) = −1?</strong> Per conservare la proprietà distributiva:<br>&nbsp;&nbsp;<em>0 = (+1)·0 = (+1)·[(+1) + (−1)] = (+1)·(+1) + (+1)·(−1) = 1 + (+1)·(−1)</em>.<br>&nbsp;&nbsp;Quindi <em>(+1)·(−1)</em> è il numero che sommato a +1 dà 0, cioè l\'opposto di +1: <strong>−1</strong>! Analogamente si ricava <em>(−1)·(−1) = +1</em>.'
+          }
+        ]
+      },
+      {
+        id: 'ch7',
+        title: 'Geometria Euclidea Piana e Solida',
+        shortTitle: '7. Geometria',
+        icon: '📐',
+        color: '#5c6bc0',
+        unitLink: 'u5',
+        subtitle: 'Quadrilateri, convessità, postulati di Euclide, angoli, spazio 3D e poliedri',
+        sections: [
+          {
+            tag: 'Quadrilateri e Poligoni',
+            icon: '🔷',
+            title: 'Aspetto figurale vs concettuale, Trapezio e Somma angoli',
+            body: 'In geometria le figure si riconoscono dalle loro <strong>proprietà concettuali</strong>, non solo dall\'orientamento (un quadrato ruotato di 45° resta un quadrato!).<br>• <strong>Quadrato:</strong> è un particolare rettangolo (4 angoli retti) ed è anche un particolare rombo (4 lati uguali).<br>• <strong>Trapezio – 2 definizioni:</strong><br>&nbsp;&nbsp;– <em>Esclusiva:</em> <strong>solo</strong> una coppia di lati paralleli (nessun parallelogramma è trapezio).<br>&nbsp;&nbsp;– <em>Inclusiva:</em> <strong>almeno</strong> una coppia di lati paralleli (i parallelogrammi sono particolari trapezi).<br>• <strong>Somma angoli interni di un n-gono convesso:</strong> tramite <em>triangolazione</em> (dividendo in <em>n − 2</em> triangoli) vale <strong>(n − 2) · 180°</strong> (triangolo 180°, quadrilatero 360°, pentagono 540°, esagono 720°).'
+          },
+          {
+            tag: 'Enti, Convessità e Postulati',
+            icon: '📜',
+            title: 'Figure convesse e i 5 Postulati di Euclide',
+            body: '• <strong>Convessità:</strong> <em>F</em> è convessa se <em>∀P, Q ∈ F</em> il segmento <em>PQ ⊆ F</em>. Ogni triangolo è convesso; poligoni con ≥ 4 lati possono essere concavi.<br>• Se <em>F, G</em> sono convesse, <strong>F ∩ G è sempre convessa</strong>, ma <strong>F ∪ G</strong> può non esserlo (e togliere un punto interno <em>R</em> a un piano/figura rompe la convessità!).<br>• <strong>I 5 Postulati di Euclide:</strong> (1) Per due punti passa una e una sola retta; (2) Un segmento si può prolungare indefinitamente; (3) Dato centro e raggio esiste un cerchio; (4) Tutti gli angoli retti sono uguali; (5) <em>Parallele</em> (equivalente: data una retta <em>r</em> e un punto <em>P ∉ r</em>, esiste <strong>una e una sola</strong> retta per <em>P</em> parallela a <em>r</em>).'
+          },
+          {
+            tag: 'Angoli e Triangoli',
+            icon: '🔺',
+            title: 'Angoli, altezze esterne e punti notevoli',
+            body: '• <strong>Angoli:</strong> <em>convesso</em> (non contiene i prolungamenti dei lati), <em>concavo</em> (li contiene), <em>piatto</em> (180°), <em>nullo</em> (0°), <em>giro</em> (360°). Angoli adiacenti la cui unione è un angolo piatto sono <strong>supplementari</strong>; gli angoli <strong>opposti al vertice</strong> sono congruenti.<br>• Con due parallele tagliate da una trasversale gli <strong>alterni interni</strong> sono congruenti (da qui si dimostra che <em>α + β + γ = 180°</em> nel triangolo!).<br>• <strong>Altezze del triangolo:</strong> ogni triangolo ha <strong>3 altezze</strong> (segmento perpendicolare dal vertice al lato opposto o al suo <em>prolungamento</em>). Nel <strong>triangolo ottusangolo</strong> due altezze cadono <strong>fuori</strong> dal triangolo!<br>• <strong>Punti notevoli:</strong> baricentro (mediane) e incentro (bisettrici) sono <strong>sempre interni</strong>; circocentro (assi) e ortocentro (altezze) possono essere <strong>esterni</strong>.'
+          },
+          {
+            tag: 'Geometria Solida',
+            icon: '🧊',
+            title: 'Rette nello spazio, Poliedri, Eulero, Prismi e Piramidi',
+            body: '• <strong>Rette nello spazio:</strong> <em>complanari</em> (esiste un piano che le contiene entrambe: parallele o incidenti) oppure <em>sghembe</em> (<strong>non esiste alcun piano</strong> che le contenga entrambe). <em>Attenzione:</em> non basta dire "stanno su piani distinti"!<br>• <strong>Formula di Eulero</strong> (poliedri convessi): <strong>V − S + F = 2</strong>.<br>• <strong>Prisma</strong> (base <em>n</em>-gonale): <em>V = 2n</em>, <strong>S = 3n</strong> (multiplo di 3), <em>F = n + 2</em>.<br>• <strong>Piramide</strong> (base <em>n</em>-gonale): <em>V = n + 1</em>, <strong>S = 2n</strong> (sempre pari), <em>F = n + 1</em>.<br>• <strong>Solidi platonici:</strong> solo 5 (facce triangolari, quadrate o pentagonali; mai esagonali perché 3 × 120° = 360°!).'
+          }
+        ]
+      }
+    ];
+
+    let activeStudyChapterId = STUDY_CHAPTERS[0].id;
+
+    // =========================================================================
     // 3. STATO E LOCALSTORAGE
     // =========================================================================
-    const STORAGE_KEY = 'matesfp_sfp_v3';
+    const STORAGE_KEY = 'matelingo_sfp_v4';
 
     const defaultState = {
       xp: 0,
       streak: 1,
       hearts: 5,
       completedNodes: [],
+      studiedChapters: [],
       wrongPool: [],
       examHistory: [],
       totalAnswered: 0,
@@ -1423,7 +2373,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...defaultState };
         const parsed = JSON.parse(raw);
-        const merged = { ...defaultState, ...parsed };
+        const merged = {
+          ...defaultState,
+          ...parsed,
+          completedNodes: Array.isArray(parsed.completedNodes) ? parsed.completedNodes : [],
+          studiedChapters: Array.isArray(parsed.studiedChapters) ? parsed.studiedChapters : [],
+          wrongPool: Array.isArray(parsed.wrongPool) ? parsed.wrongPool : [],
+          examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : []
+        };
         const today = new Date().toISOString().slice(0, 10);
         if (merged.lastStudyDate !== today) {
           const diff = Math.round((new Date(today) - new Date(merged.lastStudyDate)) / 86400000);
@@ -1458,46 +2415,11 @@
     }
 
     // =========================================================================
-    // 4. NAVIGAZIONE VISTE
-    // =========================================================================
-    function switchView(viewName) {
-      ['path', 'exam', 'stats', 'info'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
-      });
-
-      const titles = {
-        path: 'Percorso di Apprendimento · Ordine Prova Scritta',
-        exam: 'Simulazione Esame Scritto (/30)',
-        stats: 'Statistiche e Badge',
-        info: 'Informazioni sull\'Esame'
-      };
-      document.getElementById('hud-title').textContent = titles[viewName] || 'Matelingo';
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === viewName;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-[#84d8ff] bg-[#ddf4ff] text-[#1cb0f6] transition-all'
-          : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent text-[#777] hover:bg-[#f0f0f0] transition-all';
-      });
-
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        const active = btn.dataset.nav === viewName;
-        btn.classList.toggle('text-[#1cb0f6]', active);
-        btn.classList.toggle('bg-[#ddf4ff]', active);
-        btn.classList.toggle('text-[#777]', !active);
-      });
-
-      if (viewName === 'path') renderUnits();
-      if (viewName === 'exam') renderExamHistory();
-      if (viewName === 'stats') renderStats();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // 5. RENDER PERCORSO
+    // 5. RENDER PERCORSO, GRIGLIA GEOMETRICA E STATISTICHE
     // =========================================================================
     function renderUnits() {
       const container = document.getElementById('units-container');
+      if (!container) return;
       container.innerHTML = '';
 
       UNITS.forEach((unit) => {
@@ -1537,6 +2459,90 @@
       });
     }
 
+    function renderGridSvg(cfg) {
+      if (!cfg) return '';
+      const cell = 42;
+      const pad = 20;
+      const w = cfg.cols * cell + pad * 2;
+      const h = cfg.rows * cell + pad * 2;
+
+      let gridLines = '';
+      for (let x = 0; x <= cfg.cols; x++) {
+        const px = pad + x * cell;
+        gridLines += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${pad + cfg.rows * cell}" stroke="#e5e7eb" stroke-width="1.5" />`;
+      }
+      for (let y = 0; y <= cfg.rows; y++) {
+        const py = pad + y * cell;
+        gridLines += `<line x1="${pad}" y1="${py}" x2="${pad + cfg.cols * cell}" y2="${py}" stroke="#e5e7eb" stroke-width="1.5" />`;
+      }
+
+      const polys = (cfg.polygons || []).map(p => {
+        const pts = p.points.map(([x, y]) => `${pad + x * cell},${pad + y * cell}`).join(' ');
+        const cx = p.points.reduce((acc, [x]) => acc + x, 0) / p.points.length;
+        const cy = p.points.reduce((acc, [, y]) => acc + y, 0) / p.points.length;
+        return `
+          <polygon points="${pts}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="3" stroke-linejoin="round" />
+          <text x="${pad + cx * cell}" y="${pad + cy * cell + 6}" text-anchor="middle"
+                font-family="Nunito, sans-serif" font-size="18" font-weight="900" fill="${p.stroke}">
+            ${p.label || ''}
+          </text>
+        `;
+      }).join('');
+
+      return `
+        <div class="grid-svg-box my-3 space-y-1.5">
+          <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${cfg.title || 'Griglia geometrica'}">
+            ${gridLines}
+            <rect x="${pad}" y="${pad}" width="${cfg.cols * cell}" height="${cfg.rows * cell}" fill="none" stroke="#3c3c3c" stroke-width="2.5" />
+            ${polys}
+          </svg>
+          <p class="text-[11px] font-extrabold text-center text-[#777]">${cfg.title || ''} · 1 quadretto = 1 m²</p>
+        </div>
+      `;
+    }
+
+    function renderStats() {
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-lessons').textContent = state.completedNodes.length;
+      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+
+      const list = document.getElementById('stats-units-list');
+      list.innerHTML = '';
+      UNITS.forEach(u => {
+        const done = u.nodes.filter(n => state.completedNodes.includes(n.id)).length;
+        const pct = Math.round((done / u.nodes.length) * 100);
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-extrabold text-sm flex items-center gap-2"><span>${u.icon}</span> ${u.title}</span>
+            <span class="text-xs font-extrabold text-[#afafaf]">${done}/${u.nodes.length}</span>
+          </div>
+          <div class="h-3 bg-[#e5e5e5] rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${u.color};"></div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      const badgesGrid = document.getElementById('badges-grid');
+      badgesGrid.innerHTML = '';
+      BADGES.forEach(b => {
+        const unlocked = b.check(state);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-3 text-center ${
+          unlocked ? 'bg-[#fffbe6] border-[#ffc800]' : 'bg-[#f7f7f7] border-[#e5e5e5] opacity-60 grayscale'
+        }`;
+        card.innerHTML = `
+          <div class="text-3xl mb-1">${b.icon}</div>
+          <div class="font-black text-xs text-[#3c3c3c]">${b.title}</div>
+          <div class="text-[11px] font-semibold text-[#777] mt-0.5 leading-tight">${b.desc}</div>
+        `;
+        badgesGrid.appendChild(card);
+      });
+    }
+
     // =========================================================================
     // 6. SIMULAZIONE ESAME SCRITTO (6 ESERCIZI, CHECKBOX a-e, VOTO /30)
     // =========================================================================
@@ -1551,6 +2557,7 @@
     function renderExamHistory() {
       const list = document.getElementById('exam-history-list');
       const count = document.getElementById('exam-history-count');
+      if (!list || !count) return;
       count.textContent = `${state.examHistory.length} prove`;
 
       if (state.examHistory.length === 0) {
@@ -1583,6 +2590,7 @@
         exercises.push(chosen);
       }
 
+      clearInterval(examSession.timerInterval);
       examSession = {
         exercises,
         selections: exercises.map(() => new Set()),
@@ -1597,7 +2605,6 @@
 
       const useTimer = document.getElementById('exam-timer-toggle').checked;
       const timerBadge = document.getElementById('exam-timer-badge');
-      clearInterval(examSession.timerInterval);
       if (useTimer) {
         timerBadge.classList.remove('hidden');
         timerBadge.classList.add('flex');
@@ -1648,6 +2655,7 @@
             ${ex.title}
           </span>
           <p class="text-base sm:text-lg font-extrabold text-[#3c3c3c] leading-snug">${ex.prompt}</p>
+          ${ex.gridConfig ? renderGridSvg(ex.gridConfig) : ''}
           <p class="text-xs font-bold text-[#afafaf] mt-2">
             Seleziona una o più affermazioni vere (a–e). Ogni vera <strong>selezionata</strong> vale <strong>+5/V</strong>, ogni falsa <strong>selezionata</strong> toglie <strong>−5/F</strong>; quelle non selezionate valgono <strong>0</strong> (min 0, max 5 pt).
           </p>
@@ -1742,11 +2750,11 @@
 
       const reviewHtml = examSession.exercises.map((ex, i) => {
         const sel = examSession.selections[i];
-        const V = ex.options.filter(o => o.isTrue).length; // totale vere
-        const F = 5 - V; // totale false
+        const V = ex.options.filter(o => o.isTrue).length;
+        const F = 5 - V;
 
-        let v = 0; // vere selezionate
-        let f = 0; // false selezionate
+        let v = 0;
+        let f = 0;
 
         const optsHtml = ex.options.map((opt, oi) => {
           const picked = sel.has(oi);
@@ -1816,6 +2824,7 @@
               ${rawExScore < 0 ? `<span class="text-[#777] ml-auto">(troncato a 0,00 pt)</span>` : ''}
             </div>
             <p class="text-xs font-semibold text-[#777]">${ex.prompt}</p>
+            ${ex.gridConfig ? renderGridSvg(ex.gridConfig) : ''}
             <div class="space-y-2">${optsHtml}</div>
           </div>
         `;
@@ -1859,48 +2868,196 @@
     }
 
     // =========================================================================
-    // 7. STATISTICHE & BADGE
+    // 4. NAVIGAZIONE VISTE
     // =========================================================================
-    function renderStats() {
-      document.getElementById('stat-streak').textContent = state.streak;
-      document.getElementById('stat-xp').textContent = state.xp;
-      document.getElementById('stat-lessons').textContent = state.completedNodes.length;
-      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
-      document.getElementById('stat-accuracy').textContent = `${acc}%`;
-
-      const list = document.getElementById('stats-units-list');
-      list.innerHTML = '';
-      UNITS.forEach(u => {
-        const done = u.nodes.filter(n => state.completedNodes.includes(n.id)).length;
-        const pct = Math.round((done / u.nodes.length) * 100);
-        const row = document.createElement('div');
-        row.innerHTML = `
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-extrabold text-sm flex items-center gap-2"><span>${u.icon}</span> ${u.title}</span>
-            <span class="text-xs font-extrabold text-[#afafaf]">${done}/${u.nodes.length}</span>
-          </div>
-          <div class="h-3 bg-[#e5e5e5] rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${u.color};"></div>
-          </div>
-        `;
-        list.appendChild(row);
+    function switchView(viewName) {
+      ['path', 'study', 'exam', 'stats', 'info'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
       });
 
-      const badgesGrid = document.getElementById('badges-grid');
-      badgesGrid.innerHTML = '';
-      BADGES.forEach(b => {
-        const unlocked = b.check(state);
-        const card = document.createElement('div');
-        card.className = `rounded-2xl border-2 p-3 text-center ${
-          unlocked ? 'bg-[#fffbe6] border-[#ffc800]' : 'bg-[#f7f7f7] border-[#e5e5e5] opacity-60 grayscale'
-        }`;
-        card.innerHTML = `
-          <div class="text-3xl mb-1">${b.icon}</div>
-          <div class="font-black text-xs text-[#3c3c3c]">${b.title}</div>
-          <div class="text-[11px] font-semibold text-[#777] mt-0.5 leading-tight">${b.desc}</div>
-        `;
-        badgesGrid.appendChild(card);
+      const titles = {
+        path: 'Percorso di Apprendimento · Ordine Prova Scritta',
+        study: 'Manuale di Studio · Appunti Completi del Corso',
+        exam: 'Simulazione Esame Scritto (/30)',
+        stats: 'Statistiche e Badge',
+        info: 'Informazioni sull\'Esame'
+      };
+      document.getElementById('hud-title').textContent = titles[viewName] || 'Matelingo';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-[#84d8ff] bg-[#ddf4ff] text-[#1cb0f6] transition-all'
+          : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wide uppercase border-2 border-transparent text-[#777] hover:bg-[#f0f0f0] transition-all';
       });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('text-[#1cb0f6]', active);
+        btn.classList.toggle('bg-[#ddf4ff]', active);
+        btn.classList.toggle('text-[#777]', !active);
+      });
+
+      if (viewName === 'path') renderUnits();
+      if (viewName === 'study') renderStudyView();
+      if (viewName === 'exam') renderExamHistory();
+      if (viewName === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5B. RENDER SEZIONE STUDIA (APPUNTI COMPLETI)
+    // =========================================================================
+    function selectStudyChapter(chId) {
+      activeStudyChapterId = chId;
+      const searchInput = document.getElementById('study-search-input');
+      if (searchInput) searchInput.value = '';
+      renderStudyView();
+    }
+
+    function toggleChapterStudied(chId) {
+      if (!Array.isArray(state.studiedChapters)) state.studiedChapters = [];
+      const idx = state.studiedChapters.indexOf(chId);
+      if (idx >= 0) {
+        state.studiedChapters.splice(idx, 1);
+      } else {
+        state.studiedChapters.push(chId);
+        state.xp += 10;
+      }
+      saveState();
+      renderStudyView();
+    }
+
+    function renderStudyView() {
+      const studiedList = Array.isArray(state.studiedChapters) ? state.studiedChapters : [];
+      const progLabel = document.getElementById('study-progress-label');
+      if (progLabel) progLabel.textContent = `${studiedList.length} / ${STUDY_CHAPTERS.length} capitoli studiati`;
+
+      const query = (document.getElementById('study-search-input')?.value || '').trim().toLowerCase();
+
+      // Pillole capitoli
+      const pillsWrap = document.getElementById('study-chapter-pills');
+      pillsWrap.innerHTML = STUDY_CHAPTERS.map(ch => {
+        const isActive = !query && ch.id === activeStudyChapterId;
+        const isStudied = studiedList.includes(ch.id);
+        return `
+          <button type="button" onclick="selectStudyChapter('${ch.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 ${
+              isActive
+                ? 'text-white border-transparent shadow-[0_3px_0_rgba(0,0,0,0.18)]'
+                : 'bg-[#f7f7f7] text-[#555] border-[#e5e5e5] hover:bg-[#efefef]'
+            }"
+            style="${isActive ? `background-color: ${ch.color};` : ''}">
+            <span>${ch.icon}</span>
+            <span>${ch.shortTitle}</span>
+            ${isStudied ? '<span class="ml-0.5">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const area = document.getElementById('study-content-area');
+
+      // Modalità ricerca globale su tutti i capitoli
+      if (query) {
+        const matches = [];
+        STUDY_CHAPTERS.forEach(ch => {
+          ch.sections.forEach(sec => {
+            const hay = `${ch.title} ${sec.tag} ${sec.title} ${sec.body}`.toLowerCase();
+            if (hay.includes(query)) matches.push({ ch, sec });
+          });
+        });
+
+        if (matches.length === 0) {
+          area.innerHTML = `
+            <div class="bg-white border-2 border-[#e5e5e5] rounded-3xl p-8 text-center">
+              <div class="text-4xl mb-2">🔍</div>
+              <p class="font-black text-base text-[#3c3c3c]">Nessuna scheda trovata per "${query}"</p>
+              <p class="text-xs font-semibold text-[#777] mt-1">Prova con un'altra parola chiave (es. Peano, Euclide, De Morgan, trapezio, MCD).</p>
+            </div>
+          `;
+          return;
+        }
+
+        area.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#777] px-1">
+            ${matches.length} risultati trovati negli appunti
+          </div>
+          ${matches.map(({ ch, sec }) => `
+            <div class="bg-white border-2 border-[#e5e5e5] rounded-3xl p-5 shadow-[0_4px_0_#e5e5e5] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full text-white" style="background-color: ${ch.color};">
+                  ${ch.icon} ${ch.shortTitle}
+                </span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#f7f7f7] border border-[#e5e5e5] text-[#777]">
+                  ${sec.tag}
+                </span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-[#3c3c3c] flex items-center gap-2">
+                <span>${sec.icon}</span> <span>${sec.title}</span>
+              </h3>
+              <p class="text-sm font-semibold text-[#444] leading-relaxed">${sec.body}</p>
+            </div>
+          `).join('')}
+        `;
+        return;
+      }
+
+      // Modalità visualizzazione capitolo selezionato
+      const ch = STUDY_CHAPTERS.find(c => c.id === activeStudyChapterId) || STUDY_CHAPTERS[0];
+      const isStudied = studiedList.includes(ch.id);
+      const chIdx = STUDY_CHAPTERS.findIndex(c => c.id === ch.id);
+      const prevCh = chIdx > 0 ? STUDY_CHAPTERS[chIdx - 1] : null;
+      const nextCh = chIdx < STUDY_CHAPTERS.length - 1 ? STUDY_CHAPTERS[chIdx + 1] : null;
+
+      area.innerHTML = `
+        <div class="rounded-3xl p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+             style="background-color: ${ch.color}; box-shadow: 0 5px 0 rgba(0,0,0,0.16);">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-90">Capitolo ${chIdx + 1} di ${STUDY_CHAPTERS.length}</span>
+            <h3 class="text-xl sm:text-2xl font-black leading-tight">${ch.icon} ${ch.title}</h3>
+            <p class="text-xs sm:text-sm font-semibold opacity-95 mt-1">${ch.subtitle}</p>
+          </div>
+          <button type="button" onclick="toggleChapterStudied('${ch.id}')"
+            class="btn-3d px-4 py-2.5 rounded-2xl font-extrabold text-xs uppercase tracking-wider shrink-0 ${
+              isStudied ? 'btn-yellow' : 'bg-white text-[#3c3c3c] shadow-[0_4px_0_rgba(0,0,0,0.15)]'
+            }">
+            ${isStudied ? '✓ Studiato (+10 XP)' : 'Segna come studiato'}
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${ch.sections.map(sec => `
+            <div class="bg-white border-2 border-[#e5e5e5] rounded-3xl p-5 sm:p-6 shadow-[0_4px_0_#e5e5e5] space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${sec.icon}</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#f7f7f7] border border-[#e5e5e5] text-[#777]">
+                  ${sec.tag}
+                </span>
+              </div>
+              <h4 class="text-base sm:text-lg font-black text-[#3c3c3c]">${sec.title}</h4>
+              <p class="text-sm font-semibold text-[#444] leading-relaxed">${sec.body}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Azioni di fine capitolo -->
+        <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-4 shadow-[0_4px_0_#e5e5e5] flex flex-wrap items-center justify-between gap-3">
+          <button type="button" ${prevCh ? `onclick="selectStudyChapter('${prevCh.id}')"` : 'disabled'}
+            class="btn-3d btn-white px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider ${!prevCh ? 'opacity-40 cursor-not-allowed' : ''}">
+            ← ${prevCh ? prevCh.shortTitle : 'Inizio'}
+          </button>
+
+          <button type="button" onclick="switchView('path')"
+            class="btn-3d btn-green px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider">
+            Allenati sul Percorso 🎯
+          </button>
+
+          <button type="button" ${nextCh ? `onclick="selectStudyChapter('${nextCh.id}')"` : 'disabled'}
+            class="btn-3d btn-blue px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider ${!nextCh ? 'opacity-40 cursor-not-allowed' : ''}">
+            ${nextCh ? nextCh.shortTitle : 'Fine'} →
+          </button>
+        </div>
+      `;
     }
 
     // =========================================================================
@@ -1909,7 +3066,7 @@
     let activeQuiz = {
       mode: 'node',
       nodeId: null,
-      phase: 'quiz', // 'learn' | 'quiz'
+      phase: 'quiz',
       learnCards: [],
       learnIndex: 0,
       badgeBase: '',
