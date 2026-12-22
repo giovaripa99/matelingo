@@ -124,15 +124,12 @@
       <div class="flex items-center gap-3 mb-7 px-2 cursor-pointer" onclick="switchView('path')">
         <div class="w-11 h-11 rounded-2xl bg-[#58cc02] flex items-center justify-center shadow-[0_4px_0_#46a302] shrink-0">
           <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Matelingo">
-            <!-- Quadrato -->
             <rect x="12" y="12" width="52" height="52" rx="8"
                   fill="rgba(255,255,255,0.22)"
                   stroke="#FFFFFF" stroke-width="6"/>
-            <!-- Cerchio che interseca il quadrato -->
             <circle cx="60" cy="60" r="28"
                     fill="rgba(255,255,255,0.22)"
                     stroke="#FFFFFF" stroke-width="6"/>
-            <!-- Numeri 1, 3, 5 sparsi -->
             <text x="26" y="38" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">1</text>
             <text x="48" y="55" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">3</text>
             <text x="64" y="76" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">5</text>
@@ -199,15 +196,12 @@
       <div class="flex md:hidden items-center gap-3 px-2 cursor-pointer" onclick="switchView('path')">
         <div class="w-10 h-10 rounded-xl bg-[#58cc02] flex items-center justify-center shadow-[0_3px_0_#46a302] shrink-0">
           <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Matelingo">
-            <!-- Quadrato -->
             <rect x="12" y="12" width="52" height="52" rx="8"
                   fill="rgba(255,255,255,0.22)"
                   stroke="#FFFFFF" stroke-width="6"/>
-            <!-- Cerchio che interseca il quadrato -->
             <circle cx="60" cy="60" r="28"
                     fill="rgba(255,255,255,0.22)"
                     stroke="#FFFFFF" stroke-width="6"/>
-            <!-- Numeri 1, 3, 5 sparsi -->
             <text x="26" y="38" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">1</text>
             <text x="48" y="55" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">3</text>
             <text x="64" y="76" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">5</text>
@@ -251,8 +245,8 @@
         <div class="bg-[#1cb0f6] text-white rounded-3xl p-5 sm:p-6 shadow-[0_6px_0_#1899d6] flex items-center justify-between gap-4">
           <div>
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100 mb-1">Scienze della Formazione Primaria</p>
-            <h2 class="text-xl sm:text-2xl font-black leading-tight">Percorso nell'ordine d'Esame</h2>
-            <p class="text-xs sm:text-sm font-semibold text-sky-50 mt-1">Le 6 unità seguono esattamente la sequenza Esercizio 1 → 6 della prova scritta ufficiale.</p>
+            <h2 class="text-xl sm:text-2xl font-black leading-tight">Impara e allenati nell'ordine d'Esame</h2>
+            <p class="text-xs sm:text-sm font-semibold text-sky-50 mt-1">Ogni nodo apre prima delle mini-schede di teoria, seguite dagli esercizi pratici (Esercizio 1 → 6).</p>
           </div>
           <div class="text-5xl animate-float hidden sm:block">🦉</div>
         </div>
@@ -303,22 +297,25 @@
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5]">
               <div class="text-2xl mb-1.5">🎯</div>
-              <h3 class="font-black text-base mb-1">Criteri di Punteggio Proporzionale</h3>
-              <p class="text-xs sm:text-sm font-semibold text-[#555] leading-relaxed">
-                Ogni esercizio vale <strong>5 punti</strong> (minimo <strong>0</strong>) e può contenere più affermazioni corrette.<br>
-                Se ci sono <strong>C</strong> affermazioni vere e <strong>S = 5 − C</strong> false, selezionandone <strong>c</strong> vere e <strong>s</strong> false il punteggio è:<br>
-                <span class="inline-block my-1 px-2 py-0.5 rounded bg-[#f3e8ff] text-[#7e22ce] font-extrabold text-xs">max(0, c·(5/C) − s·(5/S))</span><br>
-                Scegliendo tutte e 5 le opzioni si ottiene <strong>0 punti</strong>. Il voto finale (/30) è la somma dei 6 esercizi (con 2 decimali). Esito: <strong>Superato ≥ 18/30</strong>.
-              </p>
+              <h3 class="font-black text-base mb-1.5">Criteri di Punteggio Proporzionale</h3>
+              <ul class="text-xs sm:text-sm font-semibold text-[#555] leading-relaxed space-y-1 list-disc pl-4">
+                <li>Ogni affermazione vera <strong>selezionata</strong> vale <strong>+5/V</strong> (dove <strong>V</strong> è il totale delle affermazioni vere).</li>
+                <li>Ogni affermazione falsa <strong>selezionata</strong> toglie <strong>−5/F</strong> (dove <strong>F = 5 − V</strong> è il totale delle affermazioni false).</li>
+                <li>Le affermazioni <strong>non selezionate</strong> valgono <strong>0</strong> (non danno né tolgono punti).</li>
+                <li>Formula (min 0, max 5): <span class="inline-block px-1.5 py-0.5 rounded bg-[#f3e8ff] text-[#7e22ce] font-extrabold text-xs">max(0, v·(5/V) − f·(5/F))</span></li>
+                <li>Selezionare tutte e 5 le opzioni vale <strong>0 punti</strong>. Superato con <strong>≥ 18/30</strong>.</li>
+              </ul>
             </div>
 
-            <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5]">
-              <div class="text-2xl mb-1.5">⏱️</div>
-              <h3 class="font-black text-base mb-2">Opzioni Simulazione</h3>
-              <label class="flex items-center gap-3 cursor-pointer select-none p-2 rounded-xl bg-[#f7f7f7] border border-[#e5e5e5]">
-                <input type="checkbox" id="exam-timer-toggle" checked class="w-5 h-5 accent-[#ce82ff] rounded" />
-                <span class="text-sm font-bold text-[#3c3c3c]">Attiva timer di 45 minuti</span>
-              </label>
+            <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5] flex flex-col justify-between">
+              <div>
+                <div class="text-2xl mb-1.5">⏱️</div>
+                <h3 class="font-black text-base mb-2">Opzioni Simulazione</h3>
+                <label class="flex items-center gap-3 cursor-pointer select-none p-2.5 rounded-xl bg-[#f7f7f7] border border-[#e5e5e5]">
+                  <input type="checkbox" id="exam-timer-toggle" checked class="w-5 h-5 accent-[#ce82ff] rounded" />
+                  <span class="text-sm font-bold text-[#3c3c3c]">Attiva timer di 45 minuti</span>
+                </label>
+              </div>
               <button onclick="startNewExam()" class="btn-3d btn-green w-full mt-4 py-3.5 rounded-2xl font-extrabold text-sm uppercase tracking-wider">
                 Avvia Nuova Simulazione 🚀
               </button>
@@ -331,15 +328,12 @@
               <h3 class="text-lg font-black">Storico Simulazioni</h3>
               <span id="exam-history-count" class="text-xs font-extrabold text-[#afafaf] uppercase">0 prove</span>
             </div>
-            <div id="exam-history-list" class="space-y-2.5">
-              <!-- Popolato da JS -->
-            </div>
+            <div id="exam-history-list" class="space-y-2.5"></div>
           </div>
         </div>
 
         <!-- Schermata Svolgimento Esame -->
         <div id="exam-runner" class="hidden space-y-5">
-          <!-- Header Esame: Timer + Avanzamento -->
           <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-4 shadow-[0_4px_0_#e5e5e5] flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#afafaf]">Prova in corso</p>
@@ -357,15 +351,10 @@
             </div>
           </div>
 
-          <!-- Navigazione rapida 1..6 -->
           <div id="exam-nav-pills" class="grid grid-cols-6 gap-2"></div>
 
-          <!-- Card Esercizio Corrente -->
-          <div id="exam-exercise-card" class="bg-white border-2 border-[#e5e5e5] rounded-3xl p-5 sm:p-6 shadow-[0_4px_0_#e5e5e5] space-y-5">
-            <!-- Popolato da JS -->
-          </div>
+          <div id="exam-exercise-card" class="bg-white border-2 border-[#e5e5e5] rounded-3xl p-5 sm:p-6 shadow-[0_4px_0_#e5e5e5] space-y-5"></div>
 
-          <!-- Bottoni Navigazione / Consegna -->
           <div class="flex items-center justify-between gap-3">
             <button id="exam-prev-btn" onclick="examNav(-1)" class="btn-3d btn-white px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wider">
               ← Prec
@@ -378,7 +367,6 @@
             </button>
           </div>
 
-          <!-- Barra rapida consegna sempre accessibile -->
           <div class="text-center pt-1">
             <button onclick="confirmSubmitExam()" class="text-xs font-extrabold text-[#777] hover:text-[#58cc02] underline uppercase tracking-wider">
               Consegna la prova adesso e calcola il voto (/30)
@@ -388,7 +376,6 @@
 
         <!-- Schermata Risultati & Correzione -->
         <div id="exam-results" class="hidden space-y-6 animate-pop">
-          <!-- Card Voto Finale -->
           <div id="exam-score-banner" class="rounded-3xl p-6 text-white text-center shadow-[0_6px_0_rgba(0,0,0,0.18)]">
             <div id="exam-score-emoji" class="text-6xl mb-2">🎉</div>
             <p class="text-xs font-extrabold uppercase tracking-wider opacity-90">Esito Simulazione Esame Scritto</p>
@@ -401,7 +388,6 @@
             <p id="exam-score-detail" class="text-xs sm:text-sm font-semibold mt-3 opacity-95"></p>
           </div>
 
-          <!-- Azioni post-esame -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button onclick="startNewExam()" class="btn-3d btn-green py-3.5 rounded-2xl font-extrabold text-sm uppercase tracking-wider">
               Nuova Simulazione 🔄
@@ -411,7 +397,6 @@
             </button>
           </div>
 
-          <!-- Correzione dettagliata Esercizio 1..6 -->
           <div class="space-y-4">
             <h3 class="text-xl font-black text-[#3c3c3c]">Correzione Dettagliata (Esercizi 1–6)</h3>
             <div id="exam-review-list" class="space-y-4"></div>
@@ -475,10 +460,15 @@
           <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5]">
             <div class="text-3xl mb-2">📝</div>
             <h3 class="font-black text-base mb-1.5">Struttura e Valutazione</h3>
-            <p class="text-sm font-semibold text-[#555] leading-relaxed">
+            <p class="text-sm font-semibold text-[#555] leading-relaxed mb-2">
               <strong>6 esercizi</strong> da <strong>5 punti</strong> ciascuno (totale <strong>30/30</strong>) con <strong>5 affermazioni (a–e)</strong>.
-              Le risposte corrette valgono <strong>+5/C</strong> ciascuna, quelle errate <strong>−5/S</strong> (dove C sono le vere e S = 5 − C le false). Il punteggio dell'esercizio non scende sotto <strong>0</strong> e selezionare tutte e 5 le opzioni vale <strong>0</strong>.
             </p>
+            <ul class="text-xs sm:text-sm font-semibold text-[#555] leading-relaxed space-y-1 list-disc pl-4">
+              <li>Ogni affermazione vera <strong>selezionata</strong> vale <strong>+5/V</strong> (dove <strong>V</strong> è il totale di affermazioni vere).</li>
+              <li>Ogni affermazione falsa <strong>selezionata</strong> toglie <strong>−5/F</strong> (dove <strong>F = 5 − V</strong> è il totale di affermazioni false).</li>
+              <li>Le affermazioni <strong>non selezionate</strong> valgono <strong>0</strong> (non danno né tolgono punti).</li>
+              <li>Il punteggio dell'esercizio non scende mai sotto <strong>0</strong> e selezionare tutte e 5 le opzioni dà <strong>0 punti</strong>.</li>
+            </ul>
           </div>
           <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5]">
             <div class="text-3xl mb-2">🗣️</div>
@@ -496,10 +486,11 @@
           </div>
           <div class="bg-white border-2 border-[#e5e5e5] rounded-2xl p-5 shadow-[0_4px_0_#e5e5e5]">
             <div class="text-3xl mb-2">💡</div>
-            <h3 class="font-black text-base mb-1.5">Strategia per il 30</h3>
+            <h3 class="font-black text-base mb-1.5">Consigli Utili</h3>
             <p class="text-sm font-semibold text-[#555] leading-relaxed">
               Controlla sempre con dei <strong>controesempi</strong> le affermazioni universali ("per ogni...") e ricorda di verificare la condizione del resto <strong>0 ≤ r &lt; b</strong> nella divisione euclidea.
             </p>
+            <p class="text-xs font-bold text-[#afafaf] mt-2">Hai un consiglio da suggerire? Questa sezione sarà ampliabile in futuro con i contributi degli studenti.</p>
           </div>
         </div>
       </section>
@@ -531,16 +522,20 @@
     </button>
   </nav>
 
-  <!-- ==================== OVERLAY LEZIONE / QUIZ ==================== -->
+  <!-- ==================== OVERLAY LEZIONE (TEORIA + QUIZ) ==================== -->
   <div id="quiz-overlay" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
-    <div class="max-w-3xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-4">
+    <div class="max-w-3xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-3">
       <button onclick="confirmExitQuiz()" class="text-2xl text-[#afafaf] hover:text-[#3c3c3c] font-bold p-1" aria-label="Chiudi">✕</button>
       <div class="flex-1 h-4 bg-[#e5e5e5] rounded-full overflow-hidden">
         <div id="quiz-progress-bar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300 relative" style="width: 0%">
           <div class="absolute top-1 left-2 right-2 h-1 bg-white/30 rounded-full"></div>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 font-extrabold text-[#ff4b4b]">
+      <button id="btn-theory-hint" onclick="openQuickTheoryModal()"
+        class="hidden px-2.5 py-1 rounded-xl bg-[#fff8e6] border-2 border-[#ffe380] text-[#b38000] font-extrabold text-xs shrink-0 hover:bg-[#fff0c2] transition">
+        💡 Teoria
+      </button>
+      <div class="flex items-center gap-1.5 font-extrabold text-[#ff4b4b] shrink-0">
         <span class="text-xl">❤️</span>
         <span id="quiz-hearts">5</span>
       </div>
@@ -556,6 +551,17 @@
 
     <div id="quiz-footer" class="border-t-2 border-[#e5e5e5] bg-white px-4 py-4 sm:py-5">
       <div class="max-w-2xl mx-auto">
+        <!-- Barra fase TEORIA -->
+        <div id="learn-action-bar" class="hidden flex items-center justify-between gap-4">
+          <button id="btn-learn-prev" onclick="learnNav(-1)" class="btn-3d btn-white px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wider">
+            ← Indietro
+          </button>
+          <button id="btn-learn-next" onclick="learnNav(1)" class="btn-3d btn-blue flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3.5 rounded-2xl font-extrabold text-sm uppercase tracking-wider">
+            Ho capito, avanti →
+          </button>
+        </div>
+
+        <!-- Barra fase PRATICA (Quiz) -->
         <div id="quiz-action-bar" class="flex items-center justify-between gap-4">
           <button onclick="skipQuestion()" class="btn-3d btn-white px-5 py-3 rounded-2xl font-extrabold text-sm uppercase tracking-wider hidden sm:block">Salta</button>
           <button id="btn-check" onclick="checkAnswer()" disabled
@@ -564,6 +570,7 @@
           </button>
         </div>
 
+        <!-- Feedback risposta quiz -->
         <div id="quiz-feedback-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-4 animate-slide-up">
           <div class="flex items-start gap-3">
             <div id="feedback-icon" class="w-11 h-11 rounded-full flex items-center justify-center text-2xl shrink-0">✓</div>
@@ -605,10 +612,10 @@
 
   <!-- ==================== MODALE PERSONALIZZATO ==================== -->
   <div id="custom-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl animate-pop max-h-[85vh] overflow-y-auto">
       <div id="modal-icon" class="text-5xl mb-3">❤️</div>
       <h3 id="modal-title" class="text-xl font-black text-[#3c3c3c] mb-2">Titolo</h3>
-      <p id="modal-text" class="text-sm font-semibold text-[#777] mb-6 leading-relaxed"></p>
+      <div id="modal-text" class="text-sm font-semibold text-[#777] mb-6 leading-relaxed"></div>
       <div id="modal-buttons" class="flex flex-col gap-2.5"></div>
     </div>
   </div>
@@ -616,7 +623,7 @@
   <!-- ==================== SCRIPT APPLICAZIONE ==================== -->
   <script>
     // =========================================================================
-    // 1. UNITÀ DI APPRENDIMENTO (RIORDINATE COME NELLA PROVA SCRITTA 1 -> 6)
+    // 1. UNITÀ DI APPRENDIMENTO (CON FASE "IMPARA" + FASE "PRATICA")
     // =========================================================================
     const UNITS = [
       {
@@ -631,6 +638,26 @@
             id: 'u1_n1',
             title: 'Proprietà delle Relazioni',
             icon: '⚖️',
+            learn: [
+              {
+                tag: 'L\'idea chiave',
+                icon: '💡',
+                title: 'Le 4 proprietà fondamentali',
+                body: 'Una relazione interna R su un insieme A può essere:<br>• <strong>Riflessiva:</strong> ogni elemento è in relazione con sé stesso (<em>a R a</em>).<br>• <strong>Simmetrica:</strong> se <em>a R b</em>, allora <em>b R a</em>.<br>• <strong>Antisimmetrica:</strong> se <em>a R b</em> e <em>b R a</em>, allora <em>a = b</em>.<br>• <strong>Transitiva:</strong> se <em>a R b</em> e <em>b R c</em>, allora <em>a R c</em>.'
+              },
+              {
+                tag: 'Ordine vs Equivalenza',
+                icon: '⚖️',
+                title: 'Due grandi famiglie',
+                body: '• <strong>Relazione d\'ordine</strong> (es. ≤ su ℕ): riflessiva, <strong>antisimmetrica</strong> e transitiva.<br>• <strong>Relazione di equivalenza</strong>: riflessiva, <strong>simmetrica</strong> e transitiva.'
+              },
+              {
+                tag: 'Attenzione all\'esame',
+                icon: '⚠️',
+                title: 'Trappola classica: riflessiva e parità',
+                body: 'Per controllare se una relazione è riflessiva, <strong>sostituisci b = a</strong>! Ad esempio per <em>a² + b² pari</em>, ottieni <em>a² + a² = 2a²</em>, che è sempre pari ⇒ è riflessiva.'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -666,6 +693,20 @@
             id: 'u1_n2',
             title: 'Parità su ℕ e ℤ',
             icon: '🔢',
+            learn: [
+              {
+                tag: 'Regole d\'oro',
+                icon: '🔢',
+                title: 'Somma e prodotto con pari/dispari',
+                body: '• <strong>Somma:</strong> pari + pari = pari; dispari + dispari = pari; pari + dispari = dispari.<br>• <strong>Prodotto:</strong> basta un solo fattore pari per ottenere un prodotto pari.<br>• <strong>Potenze:</strong> per <em>k ≥ 1</em>, <em>nᵏ</em> ha la stessa parità di <em>n</em>.'
+              },
+              {
+                tag: 'Trucco veloce',
+                icon: '⚡',
+                title: 'Elimina i termini sempre pari',
+                body: 'In <em>3x + 2y pari</em>, il termine <strong>2y è sempre pari</strong>, quindi puoi ignorarlo! Tutto dipende solo da <em>3x</em>, cioè da <strong>x pari</strong> (mentre <em>y</em> può essere qualunque).'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -711,6 +752,20 @@
             id: 'u2_n1',
             title: 'Connettivi e Implicazioni',
             icon: '🔀',
+            learn: [
+              {
+                tag: 'L\'implicazione',
+                icon: '➡️',
+                title: 'Quando P ⇒ Q è falsa?',
+                body: 'L\'implicazione <strong>P ⇒ Q</strong> è FALSA in un <strong>unico caso</strong>: quando la premessa <strong>P è VERA</strong> e la conseguenza <strong>Q è FALSA</strong>.<br><br>Se la premessa <strong>P è FALSA</strong>, l\'implicazione è <strong>sempre VERA</strong>!'
+              },
+              {
+                tag: 'Equivalenze',
+                icon: '🔁',
+                title: 'Contronominale e doppia implicazione',
+                body: '• <strong>Contronominale:</strong> <em>P ⇒ Q</em> è equivalente a <strong>¬Q ⇒ ¬P</strong>.<br>• <strong>Doppia implicazione:</strong> <em>P ⇔ Q</em> è vera solo quando P e Q hanno lo stesso valore di verità (entrambe V o entrambe F).'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -746,6 +801,20 @@
             id: 'u2_n2',
             title: 'Valutazione di Enunciati',
             icon: '✓',
+            learn: [
+              {
+                tag: 'Congiunzione e Disgiunzione',
+                icon: '🧩',
+                title: 'Come smontare una formula',
+                body: '• <strong>p ∧ q (AND):</strong> vera solo se sono vere <strong>entrambe</strong>.<br>• <strong>p ∨ q (OR inclusivo):</strong> vera se almeno una è vera.<br>• <strong>(p ∨ q) ∧ ¬(p ∧ q) (OR esclusivo / aut):</strong> vera solo se esattamente una è vera e l\'altra è falsa.'
+              },
+              {
+                tag: 'Trucco d\'esame',
+                icon: '🔢',
+                title: 'Attenzione ai finti numeri primi!',
+                body: 'Nell\'esercizio 2 spesso compaiono quadrati o potenze mascherati: <strong>121 = 11²</strong>, <strong>169 = 13²</strong>, <strong>256 = 2⁸</strong>, <strong>512 = 2⁹</strong>. Controlla sempre la divisibilità per 2, 3, 5, 7 e 11!'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -791,6 +860,14 @@
             id: 'u3_n1',
             title: 'Iniettività, Suriettività e Segno',
             icon: '🎯',
+            learn: [
+              {
+                tag: 'Definizioni',
+                icon: '🎯',
+                title: 'Iniettiva vs Suriettiva',
+                body: '• <strong>Iniettiva:</strong> a input diversi corrispondono output diversi. Per dimostrare che <em>non</em> è iniettiva basta trovare due numeri distinti con la stessa immagine (es. <em>f(0) = f(-2) = 0</em>).<br>• <strong>Suriettiva:</strong> ogni elemento del codominio viene raggiunto almeno una volta.'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -819,6 +896,14 @@
             id: 'u3_n2',
             title: 'Calcolo di Somme e Immagini',
             icon: '🧮',
+            learn: [
+              {
+                tag: 'Metodo pratico',
+                icon: '🧮',
+                title: 'Calcola valore per valore con ordine',
+                body: 'Quando ti chiedono una somma come <em>f(-2) + f(-1) + f(0) + f(1) + f(2)</em>, fai una piccola tabellina per ogni <em>x</em> e fai molta attenzione ai <strong>segni meno</strong> davanti alle parentesi e alle potenze!'
+              }
+            ],
             questions: [
               {
                 type: 'input',
@@ -857,6 +942,20 @@
             id: 'u4_n1',
             title: 'Quoziente e Resto Euclideo',
             icon: '➗',
+            learn: [
+              {
+                tag: 'Regola fondamentale',
+                icon: '➗',
+                title: 'La condizione del resto: 0 ≤ r < b',
+                body: 'Dati <em>a, b ∈ ℕ</em> (con <em>b ≠ 0</em>), esistono unici quoziente <em>q</em> e resto <em>r</em> tali che:<br><strong>a = b · q + r</strong> con <strong>0 ≤ r &lt; b</strong>.<br><br>Il resto non può <strong>mai</strong> essere maggiore o uguale al divisore!'
+              },
+              {
+                tag: 'Esempio svolto',
+                icon: '✨',
+                title: 'Come dividere 26k + 53 per 26',
+                body: 'Riscrivi 53 usando il 26: <strong>53 = 26 · 2 + 1</strong>.<br>Quindi: <em>26k + 53 = 26(k + 2) + 1</em>.<br>Poiché <em>0 ≤ 1 &lt; 26</em>, il quoziente è <strong>k + 2</strong> e il resto è <strong>1</strong>.'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -885,6 +984,14 @@
             id: 'u4_n2',
             title: 'MCD, mcm e Numeri Primi',
             icon: '💎',
+            learn: [
+              {
+                tag: 'Proprietà chiave',
+                icon: '💎',
+                title: 'Algoritmo di Euclide e prodotto MCD·mcm',
+                body: '• <strong>MCD(a, b) = MCD(b, r)</strong> dove <em>r</em> è il resto di <em>a : b</em>.<br>• <strong>MCD(a, b) × mcm(a, b) = a × b</strong>.<br>• Se <em>p</em> è primo e non divide <em>n</em>, allora <strong>MCD(p, n) = 1</strong>.'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -923,6 +1030,14 @@
             id: 'u5_n1',
             title: 'Aree, Perimetri e Convessità',
             icon: '⬛',
+            learn: [
+              {
+                tag: 'Convessità',
+                icon: '⬛',
+                title: 'Quando una figura è convessa?',
+                body: 'Una figura <em>F</em> è <strong>convessa</strong> se, presi due qualsiasi punti al suo interno, il segmento che li unisce sta <strong>tutto</strong> dentro <em>F</em>.<br>• L\'<strong>intersezione</strong> di due convesse è sempre convessa.<br>• L\'<strong>unione</strong> di due convesse può essere concava!'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -951,6 +1066,14 @@
             id: 'u5_n2',
             title: 'Poligoni, Assi e Pitagora',
             icon: '🔺',
+            learn: [
+              {
+                tag: 'Triangoli e poligoni',
+                icon: '🔺',
+                title: 'Punti notevoli e angoli interni',
+                body: '• La somma degli angoli interni di un poligono convesso di <em>n</em> lati è <strong>(n − 2) × 180°</strong>.<br>• Le <strong>mediane</strong> (baricentro) e le bisettrici (incentro) si incontrano <strong>sempre dentro</strong> il triangolo.<br>• Gli <strong>assi</strong> (circocentro) e le altezze (ortocentro) possono essere <strong>esterni</strong> (nei triangoli ottusangoli).'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -989,6 +1112,14 @@
             id: 'u6_n1',
             title: 'Poliedri ed Eulero',
             icon: '⬡',
+            learn: [
+              {
+                tag: 'Formula di Eulero',
+                icon: '⬡',
+                title: 'V − S + F = 2',
+                body: 'Per ogni poliedro convesso vale:<br><strong>Vertici − Spigoli + Facce = 2</strong>.<br><br>• Un <strong>prisma</strong> a base <em>n</em>-gonale ha sempre <strong>3n spigoli</strong> (multiplo di 3).<br>• Una <strong>piramide</strong> a base <em>n</em>-gonale ha sempre <strong>2n spigoli</strong> (sempre pari).'
+              }
+            ],
             questions: [
               {
                 type: 'mcq',
@@ -1017,6 +1148,14 @@
             id: 'u6_n2',
             title: 'Rette e Piani nello Spazio',
             icon: '🧭',
+            learn: [
+              {
+                tag: 'Spazio 3D',
+                icon: '🧭',
+                title: 'Rette sghembe e solidi platonici',
+                body: '• Nello spazio, due rette senza punti in comune possono essere <strong>parallele</strong> oppure <strong>sghembe</strong> (non stanno sullo stesso piano).<br>• I <strong>5 solidi platonici</strong> sono: tetraedro, cubo (facce quadrate), ottaedro, dodecaedro e icosaedro.'
+              }
+            ],
             questions: [
               {
                 type: 'tf',
@@ -1270,7 +1409,7 @@
       hearts: 5,
       completedNodes: [],
       wrongPool: [],
-      examHistory: [], // { date, grade, rawPoints, totalPoints }
+      examHistory: [],
       totalAnswered: 0,
       totalCorrect: 0,
       perfectLesson: false,
@@ -1403,7 +1542,7 @@
     // =========================================================================
     let examSession = {
       exercises: [],
-      selections: [], // array di Set(0..4)
+      selections: [],
       currentIndex: 0,
       timerSeconds: 2700,
       timerInterval: null
@@ -1437,7 +1576,6 @@
     }
 
     function startNewExam() {
-      // Estrae 1 variante casuale per ciascuno dei 6 esercizi (ordine 1 -> 6)
       const exercises = [];
       for (let i = 1; i <= 6; i++) {
         const pool = EXAM_BANK[i];
@@ -1492,7 +1630,6 @@
 
       document.getElementById('exam-step-label').textContent = `Esercizio ${idx + 1} di 6`;
 
-      // Pills navigazione
       const pills = document.getElementById('exam-nav-pills');
       pills.innerHTML = examSession.exercises.map((_, i) => {
         const isCurrent = i === idx;
@@ -1504,7 +1641,6 @@
         return `<button onclick="goToExamExercise(${i})" class="${cls}">${i + 1}</button>`;
       }).join('');
 
-      // Card Esercizio
       const card = document.getElementById('exam-exercise-card');
       card.innerHTML = `
         <div>
@@ -1512,7 +1648,9 @@
             ${ex.title}
           </span>
           <p class="text-base sm:text-lg font-extrabold text-[#3c3c3c] leading-snug">${ex.prompt}</p>
-          <p class="text-xs font-bold text-[#afafaf] mt-2">Seleziona una o più affermazioni corrette (a–e). Punteggio proporzionale: +5/C per ogni vera scelta, −5/S per ogni falsa scelta (min 0, max 5 pt).</p>
+          <p class="text-xs font-bold text-[#afafaf] mt-2">
+            Seleziona una o più affermazioni vere (a–e). Ogni vera <strong>selezionata</strong> vale <strong>+5/V</strong>, ogni falsa <strong>selezionata</strong> toglie <strong>−5/F</strong>; quelle non selezionate valgono <strong>0</strong> (min 0, max 5 pt).
+          </p>
         </div>
         <div class="space-y-3">
           ${ex.options.map((opt, oi) => {
@@ -1604,32 +1742,32 @@
 
       const reviewHtml = examSession.exercises.map((ex, i) => {
         const sel = examSession.selections[i];
-        const C = ex.options.filter(o => o.isTrue).length;
-        const S = 5 - C;
+        const V = ex.options.filter(o => o.isTrue).length; // totale vere
+        const F = 5 - V; // totale false
 
-        let c = 0; // corrette selezionate
-        let s = 0; // scorrette selezionate
+        let v = 0; // vere selezionate
+        let f = 0; // false selezionate
 
         const optsHtml = ex.options.map((opt, oi) => {
           const picked = sel.has(oi);
-          if (picked && opt.isTrue) c += 1;
-          if (picked && !opt.isTrue) s += 1;
+          if (picked && opt.isTrue) v += 1;
+          if (picked && !opt.isTrue) f += 1;
 
           let bg = 'bg-[#fafafa] border-[#e5e5e5]';
-          let statusLabel = 'Non scelta';
+          let statusLabel = 'Non scelta (0 pt)';
           let statusColor = 'text-[#777]';
 
           if (picked && opt.isTrue) {
             bg = 'bg-[#f0fce8] border-[#b8f28b]';
-            statusLabel = `Scelta (+${(5 / C).toFixed(2)} pt)`;
+            statusLabel = `Scelta (+${(5 / V).toFixed(2)} pt)`;
             statusColor = 'text-[#46a302]';
           } else if (picked && !opt.isTrue) {
             bg = 'bg-[#fff0f0] border-[#ffb8b8]';
-            statusLabel = `Scelta (−${(5 / S).toFixed(2)} pt)`;
+            statusLabel = `Scelta (−${(5 / F).toFixed(2)} pt)`;
             statusColor = 'text-[#ea2b2b]';
           } else if (!picked && opt.isTrue) {
             bg = 'bg-[#fff8e6] border-[#ffe380]';
-            statusLabel = 'Non scelta (mancata)';
+            statusLabel = 'Non scelta (0 pt)';
             statusColor = 'text-[#b38000]';
           }
 
@@ -1651,10 +1789,10 @@
           `;
         }).join('');
 
-        const posWeight = C > 0 ? 5 / C : 0;
-        const negWeight = S > 0 ? 5 / S : 0;
-        const posPoints = c * posWeight;
-        const negPoints = s * negWeight;
+        const posWeight = V > 0 ? 5 / V : 0;
+        const negWeight = F > 0 ? 5 / F : 0;
+        const posPoints = v * posWeight;
+        const negPoints = f * negWeight;
         const rawExScore = posPoints - negPoints;
         const exScore = Math.max(0, rawExScore);
         totalScore += exScore;
@@ -1672,9 +1810,9 @@
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs font-bold bg-[#f7f7f7] border border-[#e5e5e5] rounded-xl px-3 py-2">
-              <span class="text-[#46a302]">Corrette: ${c}/${C} (+${posPoints.toFixed(2)} pt)</span>
+              <span class="text-[#46a302]">Vere scelte (v/V): ${v}/${V} (+${posPoints.toFixed(2)} pt)</span>
               <span class="text-[#afafaf]">·</span>
-              <span class="text-[#ea2b2b]">Scorrette: ${s}/${S} (−${negPoints.toFixed(2)} pt)</span>
+              <span class="text-[#ea2b2b]">False scelte (f/F): ${f}/${F} (−${negPoints.toFixed(2)} pt)</span>
               ${rawExScore < 0 ? `<span class="text-[#777] ml-auto">(troncato a 0,00 pt)</span>` : ''}
             </div>
             <p class="text-xs font-semibold text-[#777]">${ex.prompt}</p>
@@ -1685,7 +1823,6 @@
 
       const grade = Math.round(totalScore * 100) / 100;
 
-      // Banner Voto Finale
       const banner = document.getElementById('exam-score-banner');
       let badgeText = 'Da ripassare (< 18/30)';
       let emoji = '💪';
@@ -1709,10 +1846,9 @@
       document.getElementById('exam-final-grade').textContent = grade.toFixed(2);
       document.getElementById('exam-grade-badge').textContent = badgeText;
       document.getElementById('exam-score-detail').textContent =
-        `Somma dei punteggi proporzionali dei 6 esercizi (formula: max(0, c·5/C − s·5/S)).`;
+        `Somma dei punteggi proporzionali dei 6 esercizi (formula: max(0, v·5/V − f·5/F)).`;
       document.getElementById('exam-review-list').innerHTML = reviewHtml;
 
-      // Salva nello storico e assegna XP
       const now = new Date();
       const dateStr = now.toLocaleDateString('it-IT') + ' ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
       state.examHistory.push({ date: dateStr, grade });
@@ -1768,11 +1904,16 @@
     }
 
     // =========================================================================
-    // 8. MOTORE QUIZ NODI, RIPASSA ERRORI E RECUPERO CUORI
+    // 8. MOTORE LEZIONE: FASE "IMPARA" (SCHEDE) + FASE "PRATICA" (QUIZ)
     // =========================================================================
     let activeQuiz = {
       mode: 'node',
       nodeId: null,
+      phase: 'quiz', // 'learn' | 'quiz'
+      learnCards: [],
+      learnIndex: 0,
+      badgeBase: '',
+      unitColor: '#58cc02',
       questions: [],
       index: 0,
       selectedAnswer: null,
@@ -1812,7 +1953,8 @@
         badgeText: `${unit.title} · ${node.title}`,
         unitColor: unit.color
       })));
-      launchQuiz('node', nodeId, qs);
+      const learnCards = Array.isArray(node.learn) ? node.learn : [];
+      launchQuiz('node', nodeId, qs, learnCards, `${unit.title} · ${node.title}`, unit.color);
     }
 
     function startErrorReview() {
@@ -1826,7 +1968,7 @@
         return;
       }
       const qs = shuffle(getAllQuestions().filter(q => state.wrongPool.includes(q.qid)));
-      launchQuiz('errors', null, qs);
+      launchQuiz('errors', null, qs, [], 'Ripassa Errori', '#ff4b4b');
     }
 
     function startHeartRecovery() {
@@ -1835,26 +1977,120 @@
         badgeText: 'Recupero Cuore ❤️',
         unitColor: '#e5a400'
       }));
-      launchQuiz('recovery', null, qs);
+      launchQuiz('recovery', null, qs, [], 'Recupero Cuore ❤️', '#e5a400');
     }
 
-    function launchQuiz(mode, nodeId, questions) {
+    function launchQuiz(mode, nodeId, questions, learnCards = [], badgeBase = '', unitColor = '#58cc02') {
       activeQuiz = {
-        mode, nodeId, questions, index: 0,
-        selectedAnswer: null, inputValue: '',
-        sessionCorrect: 0, sessionWrong: 0, sessionXP: 0, answered: false
+        mode,
+        nodeId,
+        phase: learnCards.length > 0 ? 'learn' : 'quiz',
+        learnCards,
+        learnIndex: 0,
+        badgeBase,
+        unitColor,
+        questions,
+        index: 0,
+        selectedAnswer: null,
+        inputValue: '',
+        sessionCorrect: 0,
+        sessionWrong: 0,
+        sessionXP: 0,
+        answered: false
       };
       document.getElementById('quiz-overlay').classList.remove('hidden');
-      renderCurrentQuestion();
+      if (activeQuiz.phase === 'learn') renderLearnCard();
+      else renderCurrentQuestion();
+    }
+
+    function renderLearnCard() {
+      const card = activeQuiz.learnCards[activeQuiz.learnIndex];
+      const totalLearn = activeQuiz.learnCards.length;
+      const totalSteps = totalLearn + activeQuiz.questions.length;
+
+      document.getElementById('quiz-progress-bar').style.width = `${(activeQuiz.learnIndex / totalSteps) * 100}%`;
+      document.getElementById('btn-theory-hint').classList.add('hidden');
+
+      const badge = document.getElementById('quiz-badge');
+      badge.textContent = `📖 Impara · Scheda ${activeQuiz.learnIndex + 1} di ${totalLearn}`;
+      badge.style.backgroundColor = `${activeQuiz.unitColor}1a`;
+      badge.style.color = activeQuiz.unitColor;
+
+      document.getElementById('quiz-question').textContent = card.title;
+
+      const area = document.getElementById('quiz-options-area');
+      area.innerHTML = `
+        <div class="bg-[#fafafa] border-2 border-[#e5e5e5] rounded-3xl p-5 sm:p-6 shadow-[0_4px_0_#e5e5e5] space-y-3 animate-pop">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl">${card.icon}</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white border border-[#e5e5e5] text-[#777]">${card.tag}</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-[#3c3c3c] leading-relaxed">${card.body}</p>
+        </div>
+      `;
+
+      const footer = document.getElementById('quiz-footer');
+      footer.className = 'border-t-2 border-[#e5e5e5] bg-white px-4 py-4 sm:py-5';
+      document.getElementById('quiz-action-bar').classList.add('hidden');
+      document.getElementById('quiz-feedback-bar').classList.add('hidden');
+
+      const learnBar = document.getElementById('learn-action-bar');
+      learnBar.classList.remove('hidden');
+      learnBar.classList.add('flex');
+
+      const prevBtn = document.getElementById('btn-learn-prev');
+      prevBtn.disabled = activeQuiz.learnIndex === 0;
+      prevBtn.classList.toggle('opacity-40', activeQuiz.learnIndex === 0);
+
+      const nextBtn = document.getElementById('btn-learn-next');
+      const isLastLearn = activeQuiz.learnIndex === totalLearn - 1;
+      nextBtn.textContent = isLastLearn ? 'Inizia la pratica! 🎯' : 'Ho capito, avanti →';
+      nextBtn.className = isLastLearn
+        ? 'btn-3d btn-green flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3.5 rounded-2xl font-extrabold text-sm uppercase tracking-wider'
+        : 'btn-3d btn-blue flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3.5 rounded-2xl font-extrabold text-sm uppercase tracking-wider';
+    }
+
+    function learnNav(delta) {
+      const next = activeQuiz.learnIndex + delta;
+      if (next < 0) return;
+      if (next >= activeQuiz.learnCards.length) {
+        activeQuiz.phase = 'quiz';
+        renderCurrentQuestion();
+      } else {
+        activeQuiz.learnIndex = next;
+        renderLearnCard();
+      }
+    }
+
+    function openQuickTheoryModal() {
+      if (!activeQuiz.learnCards || activeQuiz.learnCards.length === 0) return;
+      const html = activeQuiz.learnCards.map(c => `
+        <div class="text-left p-3 rounded-2xl bg-[#f7f7f7] border border-[#e5e5e5] space-y-1">
+          <div class="font-black text-xs uppercase text-[#777]">${c.icon} ${c.title}</div>
+          <div class="text-xs font-semibold text-[#3c3c3c] leading-relaxed">${c.body}</div>
+        </div>
+      `).join('');
+
+      showModal({
+        icon: '💡',
+        title: 'Ripasso rapido della teoria',
+        text: `<div class="space-y-2.5">${html}</div>`,
+        isHtml: true,
+        buttons: [{ label: 'Torna all\'esercizio', className: 'btn-blue' }]
+      });
     }
 
     function renderCurrentQuestion() {
       const q = activeQuiz.questions[activeQuiz.index];
+      const learnLen = activeQuiz.learnCards.length;
+      const totalSteps = learnLen + activeQuiz.questions.length;
+
       activeQuiz.selectedAnswer = null;
       activeQuiz.inputValue = '';
       activeQuiz.answered = false;
 
-      document.getElementById('quiz-progress-bar').style.width = `${(activeQuiz.index / activeQuiz.questions.length) * 100}%`;
+      document.getElementById('quiz-progress-bar').style.width = `${((learnLen + activeQuiz.index) / totalSteps) * 100}%`;
+      document.getElementById('btn-theory-hint').classList.toggle('hidden', learnLen === 0);
 
       const badge = document.getElementById('quiz-badge');
       badge.textContent = q.badgeText;
@@ -1865,6 +2101,8 @@
 
       const footer = document.getElementById('quiz-footer');
       footer.className = 'border-t-2 border-[#e5e5e5] bg-white px-4 py-4 sm:py-5';
+      document.getElementById('learn-action-bar').classList.add('hidden');
+      document.getElementById('learn-action-bar').classList.remove('flex');
       document.getElementById('quiz-action-bar').classList.remove('hidden');
       document.getElementById('quiz-feedback-bar').classList.add('hidden');
       document.getElementById('btn-check').disabled = true;
@@ -2034,10 +2272,13 @@
     // =========================================================================
     // 9. MODALI
     // =========================================================================
-    function showModal({ icon, title, text, buttons }) {
+    function showModal({ icon, title, text, isHtml = false, buttons }) {
       document.getElementById('modal-icon').textContent = icon;
       document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-text').textContent = text;
+      const textEl = document.getElementById('modal-text');
+      if (isHtml) textEl.innerHTML = text;
+      else textEl.textContent = text;
+
       const c = document.getElementById('modal-buttons');
       c.innerHTML = '';
       buttons.forEach(b => {
